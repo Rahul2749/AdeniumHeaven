@@ -2,10 +2,6 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './GraftingMethods.css'
-import LuxuryDecor from './LuxuryDecor'
-import graftFlatImg from '../assets/graft_flat.png'
-import graftVImg from '../assets/graft_v.png'
-import graftHoleImg from '../assets/graft_hole.png'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -13,7 +9,7 @@ const graftingMethods = [
   {
     title: 'Flat Grafting',
     subtitle: '(Table Graft)',
-    image: graftFlatImg,
+    cutLabel: 'Flat surfaces · aligned cambium',
     desc: 'The most popular and successful method for Adeniums. It involves making a clean, flat cut on both the rootstock and scion, then securing them tightly together. Over time, it provides a completely seamless and invisible union.',
     difficulty: 'Beginner',
     successRate: '90%',
@@ -22,7 +18,7 @@ const graftingMethods = [
   {
     title: 'V-Grafting',
     subtitle: '(Cleft Graft)',
-    image: graftVImg,
+    cutLabel: 'V-shaped cut · matching wedge',
     desc: 'This technique involves cutting a deep "V" shape into the rootstock and a matching wedge on the scion. It is highly recommended when the scion is slightly thinner than the rootstock, providing an incredibly strong mechanical bond.',
     difficulty: 'Intermediate',
     successRate: '85%',
@@ -31,7 +27,7 @@ const graftingMethods = [
   {
     title: 'Hole Grafting',
     subtitle: '(Core Graft)',
-    image: graftHoleImg,
+    cutLabel: 'Central hole · fitted scion',
     desc: 'An advanced precision technique where a small hole is carved directly into the rootstock and a pointed scion is inserted. This method creates a highly secure fit and beautiful aesthetic healing over the years.',
     difficulty: 'Advanced',
     successRate: '75%',
@@ -85,8 +81,8 @@ export default function GraftingMethods() {
 
   return (
     <section id="grafting" className="grafting-methods" ref={sectionRef} aria-label="Grafting Methods">
-      <LuxuryDecor type="petal" variant={1} left="-5%" top="40%" opacity={0.15} scale={1.2} rotation={20} parallaxSpeed={0.03} />
-      <LuxuryDecor type="flower" variant={2} right="-10%" bottom="-10%" opacity={0.1} scale={1.8} rotation={-45} parallaxSpeed={0.01} />
+
+
 
       <div className="grafting-inner">
         <div className="grafting-header" style={{ opacity: 0 }}>
@@ -103,10 +99,8 @@ export default function GraftingMethods() {
         <div className="grafting-grid">
           {graftingMethods.map((method, i) => (
             <div key={i} className="grafting-card" style={{ opacity: 0 }}>
-              <div className="grafting-card-image">
-                <img src={method.image} alt={`${method.title} technique illustration`} loading="lazy" decoding="async" />
-              </div>
               <div className="grafting-card-content">
+                <p className="grafting-cut-label">{method.cutLabel}</p>
                 <h3 className="grafting-card-title">{method.title}</h3>
                 <span className="grafting-card-subtitle">{method.subtitle}</span>
                 <div className="grafting-card-divider"></div>

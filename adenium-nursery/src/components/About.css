@@ -220,36 +220,81 @@
   line-height: 1.5;
 }
 
-/* Stats bar */
+/* An open botanical ledger, with the figures as the focal point. */
 .about-stats {
   max-width: 1280px;
-  margin: 4rem auto 0;
+  margin: 4.5rem auto 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid #c9cebf;
+  scroll-margin-top: 110px;
+}
+
+.about-stats-eyebrow {
+  margin-bottom: 1.8rem;
+  color: #65715c;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.about-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2rem;
-  padding: 2.5rem 3rem;
-  background: var(--deep-ink);
-  border-radius: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: 2.3rem;
+  border-bottom: 1px solid #c9cebf;
 }
 
 .about-stat {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0 2rem;
+  border-left: 1px solid #dce0d4;
+}
+
+.about-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 
 .about-stat-num {
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  font-weight: 300;
-  color: white;
-  margin-bottom: 0.3rem;
+  order: -1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.12em;
+  margin: 0 0 0.65rem;
+  color: #344a31;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.7rem, 5.2vw, 4.6rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.about-stat-mark {
+  align-self: flex-start;
+  padding-top: 0.2em;
+  color: #819073;
+  font-size: 0.48em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.about-stat-mark--star {
+  padding-top: 0.45em;
+  color: #a28b51;
+  font-size: 0.3em;
 }
 
 .about-stat-label {
   font-family: var(--font-body);
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.45);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #596451;
 }
 
 @media (max-width: 960px) {
@@ -262,15 +307,44 @@
     gap: 3rem;
   }
 
-  .about-stats {
-    grid-template-columns: repeat(2, 1fr);
-    padding: 2rem 1.5rem;
+  .about-stat {
+    padding-right: 1rem;
+    padding-left: 1rem;
   }
 }
 
 @media (max-width: 560px) {
+  .about-stats {
+    margin-top: 3rem;
+  }
+
+  .about-stats-eyebrow {
+    font-size: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.8rem;
+    padding-bottom: 1.8rem;
+  }
+
+  .about-stat {
+    padding-right: 0;
+  }
+
+  .about-stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .about-stat:nth-child(n + 3) {
+    padding-top: 1.5rem;
+    border-top: 1px solid #dce0d4;
+  }
+
   .about-stat-num {
-    font-size: clamp(1.4rem, 5.5vw, 1.8rem);
+    font-size: clamp(2.6rem, 10vw, 3.5rem);
   }
 
   .about-badge-float {
@@ -283,4 +357,13 @@
   .about-image-grid {
     gap: 0.8rem;
   }
+}
+
+/* Original nursery photographs retain their complete subject and natural background. */
+.about .main-plant { background: #e8e7df; }
+.about .ceramic-pots { background: #e8e7df; }
+.about .img-label { color: #fff; font-size: 10px; letter-spacing: .06em; padding-top: 2rem; }
+.about .about-badge-float { animation: none; border: 1px solid #e2e5d8; }
+@media (max-width: 560px) {
+  .about .img-label { font-size: 8px; padding-right: .45rem; padding-left: .45rem; }
 }

@@ -2,11 +2,8 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './BonsaiTechniques.css'
-import LuxuryDecor from './LuxuryDecor'
-import bonsaiDiskImg from '../assets/bonsai_disk.png'
-import bonsaiLiftingImg from '../assets/bonsai_lifting.png'
-import bonsaiPruningImg from '../assets/bonsai_pruning.png'
-import bonsaiShallowImg from '../assets/bonsai_shallow.png'
+import NurseryPhoto from './NurseryPhoto'
+import { nurseryPhotoById } from '../data/nurseryPhotos'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -15,7 +12,6 @@ const techniques = [
     num: '01',
     title: 'The Flat Disk Technique',
     desc: 'When repotting a young seedling, the main taproot is completely severed. A flat plastic or ceramic disk is placed directly beneath the cut to force new roots to grow horizontally, creating a spectacular, wide root base (Nebari).',
-    image: bonsaiDiskImg,
     timeline: 'Year 1',
     align: 'left',
   },
@@ -23,7 +19,6 @@ const techniques = [
     num: '02',
     title: 'Lifting the Caudex',
     desc: 'Every 1 to 2 years, the plant is carefully repotted and lifted 1 to 2 inches higher out of the soil. This exposes the thick, twisted roots that were growing underground, gradually building that ancient, majestic look.',
-    image: bonsaiLiftingImg,
     timeline: 'Year 1–3',
     align: 'right',
   },
@@ -31,7 +26,6 @@ const techniques = [
     num: '03',
     title: 'Hard Pruning (Ramification)',
     desc: 'To prevent long, leggy branches, aggressive pruning is required. Cutting a branch forces the plant to sprout 2 or 3 new branches from the cut site. Done repeatedly, this creates a dense, umbrella-like canopy of leaves and blooms.',
-    image: bonsaiPruningImg,
     timeline: 'Ongoing',
     align: 'left',
   },
@@ -39,7 +33,6 @@ const techniques = [
     num: '04',
     title: 'Shallow Potting',
     desc: 'Once the horizontal root system is established, the plant is moved into a shallow ceramic bonsai pot. This restricts downward growth, pushing all the plant\'s energy into thickening the caudex and producing brilliant blooms.',
-    image: bonsaiShallowImg,
     timeline: 'Year 3+',
     align: 'right',
   },
@@ -86,8 +79,8 @@ export default function BonsaiTechniques() {
 
   return (
     <section id="bonsai" className="bonsai-techniques" ref={sectionRef} aria-label="Bonsai Development Techniques">
-      <LuxuryDecor type="petal" variant={4} left="5%" top="20%" opacity={0.15} scale={1.2} rotation={45} parallaxSpeed={0.04} />
-      <LuxuryDecor type="flower" variant={3} right="-5%" bottom="15%" opacity={0.12} scale={1.5} rotation={-15} parallaxSpeed={0.02} />
+
+
 
       <div className="bonsai-inner">
         <div className="bonsai-header" style={{ opacity: 0 }}>
@@ -101,14 +94,16 @@ export default function BonsaiTechniques() {
           </p>
         </div>
 
+        <figure className="bonsai-nursery-photo">
+          <div><NurseryPhoto photo={nurseryPhotoById['arabicum-fine-branches']} sizes="(max-width: 768px) 90vw, 550px" fit="contain" /></div>
+          <figcaption>Caudex and branching on a plant growing in our nursery.</figcaption>
+        </figure>
+
         <div className="bonsai-timeline">
           <div className="timeline-line"></div>
           {techniques.map((tech, index) => (
             <div key={tech.num} className={`bonsai-item bonsai-item-${index} align-${tech.align}`}>
               <div className="bonsai-item-content">
-                <div className="bonsai-item-image">
-                  <img src={tech.image} alt={tech.title} loading="lazy" decoding="async" />
-                </div>
                 <div className="bonsai-item-text">
                   <div className="bonsai-item-top">
                     <h3 className="bonsai-item-title">

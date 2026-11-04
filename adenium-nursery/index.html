@@ -40,6 +40,8 @@
   <link rel="manifest" href="/site.webmanifest">
 
   <!-- Preconnect & Fonts -->
+  <link rel="preload" as="image" href="/images/living-specimen-desktop.webp" media="(min-width: 601px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/living-specimen-mobile.webp" media="(max-width: 600px)" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -86,399 +88,152 @@
   }
   </script>
 
-  <!-- Structured Data: Product Listing (Collection) -->
+  <!-- Structured Data: Original nursery photo gallery -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Adenium Plant Collection",
-    "description": "Curated collection of premium Adenium desert rose plants",
-    "numberOfItems": 7,
-    "itemListElement": [
+    "@type": "ImageGallery",
+    "name": "Adenium Heaven nursery photographs",
+    "description": "Original photographs from our nursery in Tumsar. Names describe the pictured blooms; contact us for confirmed variety names, availability and prices.",
+    "url": "https://adeniumheaven.in/#collection",
+    "image": [
       {
-        "@type": "ListItem",
-        "position": 1,
-        "item": {
-          "@type": "Product",
-          "name": "Ruby Red Obseum",
-          "description": "Deep crimson double blooms with a bonsai-shaped caudex. A perfect centrepiece plant for any collection. Hand-cultivated Adenium obesum variety from our premium nursery in Tumsar, Maharashtra.",
-          "image": "https://adeniumheaven.in/products/ruby-red-obseum.png",
-          "url": "https://adeniumheaven.in/#collection",
-          "brand": {
-            "@type": "Brand",
-            "name": "Adenium Heaven"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "2400",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "url": "https://adeniumheaven.in/#collection",
-            "itemCondition": "https://schema.org/NewCondition",
-            "priceValidUntil": "2027-12-31",
-            "seller": {
-              "@type": "Organization",
-              "name": "Adenium Heaven"
-            },
-            "shippingDetails": {
-              "@type": "OfferShippingDetails",
-              "shippingDestination": {
-                "@type": "DefinedRegion",
-                "addressCountry": "IN"
-              },
-              "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 1,
-                  "maxValue": 2,
-                  "unitCode": "DAY"
-                },
-                "transitTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 3,
-                  "maxValue": 7,
-                  "unitCode": "DAY"
-                }
-              }
-            },
-            "hasMerchantReturnPolicy": {
-              "@type": "MerchantReturnPolicy",
-              "applicableCountry": "IN",
-              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-            }
-          }
-        }
+        "@type": "ImageObject",
+        "name": "Soft Pink Single",
+        "caption": "A pale pink five-petal Adenium flower with a deep rose centre.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/soft-pink-single-1440.webp"
       },
       {
-        "@type": "ListItem",
-        "position": 2,
-        "item": {
-          "@type": "Product",
-          "name": "Desert Snow",
-          "description": "Pure white blooms with delicate pink veining. Extremely rare Socotra hybrid Adenium socotranum. One of the most sought-after varieties by collectors across India.",
-          "image": "https://adeniumheaven.in/products/desert-snow.png",
-          "url": "https://adeniumheaven.in/#collection",
-          "brand": {
-            "@type": "Brand",
-            "name": "Adenium Heaven"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "3800",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "url": "https://adeniumheaven.in/#collection",
-            "itemCondition": "https://schema.org/NewCondition",
-            "priceValidUntil": "2027-12-31",
-            "seller": {
-              "@type": "Organization",
-              "name": "Adenium Heaven"
-            },
-            "shippingDetails": {
-              "@type": "OfferShippingDetails",
-              "shippingDestination": {
-                "@type": "DefinedRegion",
-                "addressCountry": "IN"
-              },
-              "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 1,
-                  "maxValue": 2,
-                  "unitCode": "DAY"
-                },
-                "transitTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 3,
-                  "maxValue": 7,
-                  "unitCode": "DAY"
-                }
-              }
-            },
-            "hasMerchantReturnPolicy": {
-              "@type": "MerchantReturnPolicy",
-              "applicableCountry": "IN",
-              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-            }
-          }
-        }
+        "@type": "ImageObject",
+        "name": "Golden Cream Double",
+        "caption": "Soft yellow, layered petals with a warm cream finish.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/golden-cream-double-1440.webp"
       },
       {
-        "@type": "ListItem",
-        "position": 3,
-        "item": {
-          "@type": "Product",
-          "name": "Thai Grafted Multi",
-          "description": "Multi-colour blooms on a single trunk using traditional Thai grafting technique. A stunning premium Adenium hybrid showcasing multiple vibrant colours on one plant.",
-          "image": "https://adeniumheaven.in/products/thai-grafted-multi.png",
-          "url": "https://adeniumheaven.in/#collection",
-          "brand": {
-            "@type": "Brand",
-            "name": "Adenium Heaven"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "5200",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "url": "https://adeniumheaven.in/#collection",
-            "itemCondition": "https://schema.org/NewCondition",
-            "priceValidUntil": "2027-12-31",
-            "seller": {
-              "@type": "Organization",
-              "name": "Adenium Heaven"
-            },
-            "shippingDetails": {
-              "@type": "OfferShippingDetails",
-              "shippingDestination": {
-                "@type": "DefinedRegion",
-                "addressCountry": "IN"
-              },
-              "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 1,
-                  "maxValue": 2,
-                  "unitCode": "DAY"
-                },
-                "transitTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 3,
-                  "maxValue": 7,
-                  "unitCode": "DAY"
-                }
-              }
-            },
-            "hasMerchantReturnPolicy": {
-              "@type": "MerchantReturnPolicy",
-              "applicableCountry": "IN",
-              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-            }
-          }
-        }
+        "@type": "ImageObject",
+        "name": "Raspberry Stripe",
+        "caption": "A layered white bloom with raspberry streaks and fine veining.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/raspberry-stripe-1440.webp"
       },
       {
-        "@type": "ListItem",
-        "position": 4,
-        "item": {
-          "@type": "Product",
-          "name": "Cobalt Ceramic Set",
-          "description": "Our signature cobalt-glazed ceramic vessel paired with a hand-selected Adenium specimen. An elegant gift set combining artisan craftsmanship with living beauty.",
-          "image": "https://adeniumheaven.in/products/cobalt-ceramic-set.png",
-          "url": "https://adeniumheaven.in/#collection",
-          "brand": {
-            "@type": "Brand",
-            "name": "Adenium Heaven"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "4600",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "url": "https://adeniumheaven.in/#collection",
-            "itemCondition": "https://schema.org/NewCondition",
-            "priceValidUntil": "2027-12-31",
-            "seller": {
-              "@type": "Organization",
-              "name": "Adenium Heaven"
-            },
-            "shippingDetails": {
-              "@type": "OfferShippingDetails",
-              "shippingDestination": {
-                "@type": "DefinedRegion",
-                "addressCountry": "IN"
-              },
-              "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 1,
-                  "maxValue": 2,
-                  "unitCode": "DAY"
-                },
-                "transitTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 3,
-                  "maxValue": 7,
-                  "unitCode": "DAY"
-                }
-              }
-            },
-            "hasMerchantReturnPolicy": {
-              "@type": "MerchantReturnPolicy",
-              "applicableCountry": "IN",
-              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-            }
-          }
-        }
+        "@type": "ImageObject",
+        "name": "Orchid Pink Single",
+        "caption": "An open pink bloom with a bright centre on its nursery-grown stem.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/orchid-pink-single-1440.webp"
       },
       {
-        "@type": "ListItem",
-        "position": 5,
-        "item": {
-          "@type": "Product",
-          "name": "Miniature Bonsai",
-          "description": "Compact Adenium arabicum variety ideal for apartments and office spaces. A perfectly shaped miniature bonsai desert rose with a characterful caudex.",
-          "image": "https://adeniumheaven.in/products/miniature-bonsai.png",
-          "url": "https://adeniumheaven.in/#collection",
-          "brand": {
-            "@type": "Brand",
-            "name": "Adenium Heaven"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "1800",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "url": "https://adeniumheaven.in/#collection",
-            "itemCondition": "https://schema.org/NewCondition",
-            "priceValidUntil": "2027-12-31",
-            "seller": {
-              "@type": "Organization",
-              "name": "Adenium Heaven"
-            },
-            "shippingDetails": {
-              "@type": "OfferShippingDetails",
-              "shippingDestination": {
-                "@type": "DefinedRegion",
-                "addressCountry": "IN"
-              },
-              "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 1,
-                  "maxValue": 2,
-                  "unitCode": "DAY"
-                },
-                "transitTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 3,
-                  "maxValue": 7,
-                  "unitCode": "DAY"
-                }
-              }
-            },
-            "hasMerchantReturnPolicy": {
-              "@type": "MerchantReturnPolicy",
-              "applicableCountry": "IN",
-              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-            }
-          }
-        }
+        "@type": "ImageObject",
+        "name": "Cream & Rose Ruffle",
+        "caption": "Cream ruffled petals brushed with pink around the edges.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/cream-rose-ruffle-1440.webp"
       },
       {
-        "@type": "ListItem",
-        "position": 6,
-        "item": {
-          "@type": "Product",
-          "name": "Golden Sunset",
-          "description": "Warm amber-orange blooms that deepen to red at centre. A breathtaking seasonal Adenium hybrid that brings vibrant sunset tones to your garden.",
-          "image": "https://adeniumheaven.in/products/golden-sunset.png",
-          "url": "https://adeniumheaven.in/#collection",
-          "brand": {
-            "@type": "Brand",
-            "name": "Adenium Heaven"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "3200",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "url": "https://adeniumheaven.in/#collection",
-            "itemCondition": "https://schema.org/NewCondition",
-            "priceValidUntil": "2027-12-31",
-            "seller": {
-              "@type": "Organization",
-              "name": "Adenium Heaven"
-            },
-            "shippingDetails": {
-              "@type": "OfferShippingDetails",
-              "shippingDestination": {
-                "@type": "DefinedRegion",
-                "addressCountry": "IN"
-              },
-              "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 1,
-                  "maxValue": 2,
-                  "unitCode": "DAY"
-                },
-                "transitTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 3,
-                  "maxValue": 7,
-                  "unitCode": "DAY"
-                }
-              }
-            },
-            "hasMerchantReturnPolicy": {
-              "@type": "MerchantReturnPolicy",
-              "applicableCountry": "IN",
-              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-            }
-          }
-        }
+        "@type": "ImageObject",
+        "name": "Scarlet Velvet",
+        "caption": "A vivid red flower with dark edging and a deep, shaded throat.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/scarlet-velvet-1440.webp"
       },
       {
-        "@type": "ListItem",
-        "position": 7,
-        "item": {
-          "@type": "Product",
-          "name": "Grand Arabicum Specimen",
-          "description": "An awe-inspiring Adenium arabicum specimen with a massive bulbous caudex and numerous branching arms. Truly a collector's dream and a masterpiece of natural beauty.",
-          "image": "https://adeniumheaven.in/products/grand-arabicum-specimen.png",
-          "url": "https://adeniumheaven.in/#collection",
-          "brand": {
-            "@type": "Brand",
-            "name": "Adenium Heaven"
-          },
-          "offers": {
-            "@type": "Offer",
-            "price": "8500",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "url": "https://adeniumheaven.in/#collection",
-            "itemCondition": "https://schema.org/NewCondition",
-            "priceValidUntil": "2027-12-31",
-            "seller": {
-              "@type": "Organization",
-              "name": "Adenium Heaven"
-            },
-            "shippingDetails": {
-              "@type": "OfferShippingDetails",
-              "shippingDestination": {
-                "@type": "DefinedRegion",
-                "addressCountry": "IN"
-              },
-              "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 1,
-                  "maxValue": 2,
-                  "unitCode": "DAY"
-                },
-                "transitTime": {
-                  "@type": "QuantitativeValue",
-                  "minValue": 3,
-                  "maxValue": 7,
-                  "unitCode": "DAY"
-                }
-              }
-            },
-            "hasMerchantReturnPolicy": {
-              "@type": "MerchantReturnPolicy",
-              "applicableCountry": "IN",
-              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-            }
-          }
-        }
+        "@type": "ImageObject",
+        "name": "Burgundy Double",
+        "caption": "Rich burgundy petals layered around a dark flower centre.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/burgundy-double-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Peach Blush Double",
+        "caption": "Layered cream and peach petals edged with a delicate blush of pink.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/peach-blush-double-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Blush Pink Single",
+        "caption": "A soft pink flower with a darker centre, growing among our nursery pots.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/blush-pink-single-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Lemon Blush",
+        "caption": "Pale lemon petals with soft pink edges in natural daylight.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/lemon-blush-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "White & Rose Picotee",
+        "caption": "Ruffled white petals traced with a rose-coloured outline.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/white-rose-picotee-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Pink Star",
+        "caption": "A star-shaped pale pink flower with a vivid central marking.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/pink-star-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Burgundy & White Splash",
+        "caption": "A layered bloom with bold burgundy and white markings.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/burgundy-white-splash-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Velvet Wine",
+        "caption": "Dark wine-red petals curling around a shadowed centre.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/velvet-wine-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Crimson Rose Double",
+        "caption": "A deep crimson, rose-like double flower on its living stem.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/crimson-rose-double-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Midnight Red",
+        "caption": "A dark red flower with a vivid red centre against the outdoor nursery.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/midnight-red-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Ruby Single",
+        "caption": "A rich red single bloom photographed among the nursery plants.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/ruby-single-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Broad Caudex Arabicum",
+        "caption": "A broad, low Adenium caudex with branching stems and pink flowers in a round nursery pot.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/arabicum-broad-caudex-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Upright Branching Arabicum",
+        "caption": "An Adenium with upright leafy branches growing from a rounded caudex in a green pot.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/arabicum-upright-branches-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Fine-branched Arabicum",
+        "caption": "An intricate network of fine branches above a substantial caudex in a shallow round pot.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/arabicum-fine-branches-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Root-flare Arabicum",
+        "caption": "A nursery-grown Adenium with exposed root flare and a spreading crown of branches.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/arabicum-root-flare-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Bottle-form Arabicum",
+        "caption": "A tall bottle-shaped Adenium caudex with branching stems and a small cluster of pink flowers.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/arabicum-bottle-form-1440.webp"
+      },
+      {
+        "@type": "ImageObject",
+        "name": "Pink-blooming Arabicum",
+        "caption": "Pink flowers and fresh buds above a wide sculptural Adenium caudex in natural daylight.",
+        "contentUrl": "https://adeniumheaven.in/images/nursery/arabicum-pink-blooms-1440.webp"
       }
     ]
   }
@@ -511,7 +266,7 @@
         "name": "What makes Adenium Heaven different from other nurseries?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We specialise exclusively in Adenium (Desert Rose) plants with 500+ rare varieties, including Thai grafted hybrids. Every plant is hand-cultivated, paired with artisan ceramic vessels, and comes with lifetime expert care support via WhatsApp."
+          "text": "We specialise exclusively in Adenium (Desert Rose) plants with 200+ rare varieties, including Thai grafted hybrids. Every plant is hand-cultivated, paired with artisan ceramic vessels, and comes with lifetime expert care support via WhatsApp."
         }
       }
     ]

@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './About.css'
-import pinkAdenium1 from '../assets/pink_adenium_1.png'
-import pinkAdenium2 from '../assets/pink_adenium_2.png'
-import LuxuryDecor from './LuxuryDecor'
+import NurseryPhoto from './NurseryPhoto'
+import { nurseryPhotoById } from '../data/nurseryPhotos'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -82,31 +81,25 @@ export default function About() {
 
   return (
     <section id="about" className="about" ref={sectionRef} aria-label="About Adenium Heaven nursery">
-      {/* Luxury Botanical Artwork */}
-      {/* Bloom behind heading area */}
-      <LuxuryDecor type="flower" variant={2} right="-5%" top="15%" opacity={0.15} scale={2.5} rotation={-15} parallaxSpeed={0.02} zIndex={0} />
-      {/* Petals behind image cards */}
-      <LuxuryDecor type="petal" variant={4} left="5%" top="25%" opacity={0.18} scale={1.0} rotation={30} parallaxSpeed={0.04} zIndex={0} />
-      <LuxuryDecor type="petal" variant={2} left="12%" bottom="10%" opacity={0.18} scale={0.8} rotation={-40} parallaxSpeed={0.03} zIndex={0} />
 
       <div className="about-container">
         <div className="about-left" style={{ opacity: 0 }}>
           <div className="about-image-grid">
             <div className="img-card img-card--large">
-              <div className="img-placeholder main-plant" style={{ background: '#F9F9F6' }}>
-                <img src={pinkAdenium1} alt="Adenium Obesum Ruby Red desert rose plant with vibrant crimson blooms" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'contain', mixBlendMode: 'multiply', padding: '10%' }} />
+              <div className="img-placeholder main-plant">
+                <NurseryPhoto photo={nurseryPhotoById['arabicum-broad-caudex']} sizes="(max-width: 960px) 55vw, 30vw" fit="contain" />
               </div>
-              <div className="img-label">Adenium Obesum 'Ruby'</div>
+              <div className="img-label">Grown in our nursery</div>
             </div>
             <div className="img-card img-card--small">
               <div className="img-placeholder ceramic-pots">
-                <img src={pinkAdenium2} alt="Hand-thrown ceramic pot collection for Adenium plants" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'contain', mixBlendMode: 'multiply', padding: '10%' }} />
+                <NurseryPhoto photo={nurseryPhotoById['white-rose-picotee']} sizes="(max-width: 960px) 40vw, 25vw" />
               </div>
-              <div className="img-label">Ceramic Collection</div>
+              <div className="img-label">A closer look</div>
             </div>
             <div className="about-badge-float">
               <span>✦</span>
-              <span>Curator's Pick</span>
+              <span>Our own photographs</span>
             </div>
           </div>
         </div>
@@ -142,19 +135,24 @@ export default function About() {
         </div>
       </div>
 
-      <div className="about-stats" style={{ opacity: 0 }}>
-        {[
-          { number: '500+', label: 'Adenium Varieties' },
-          { number: '12,000+', label: 'Plants Delivered' },
-          { number: '98%', label: 'Survival Rate' },
-          { number: '4.9★', label: 'Customer Rating' },
-        ].map(s => (
-          <div key={s.label} className="about-stat">
-            <div className="about-stat-num">{s.number}</div>
-            <div className="about-stat-label">{s.label}</div>
-          </div>
-        ))}
-      </div>
+      <section id="nursery-numbers" className="about-stats" aria-labelledby="nursery-numbers-title">
+        <p id="nursery-numbers-title" className="about-stats-eyebrow">Our nursery, in numbers</p>
+        <dl className="about-stats-grid">
+          {[
+            { number: '200', mark: '+', label: 'Adenium varieties' },
+            { number: '1,000', mark: '+', label: 'Plants delivered' },
+            { number: '98', mark: '%', label: 'Survival rate' },
+            { number: '4.9', mark: '★', label: 'Customer rating' },
+          ].map(stat => (
+            <div key={stat.label} className="about-stat">
+              <dt className="about-stat-label">{stat.label}</dt>
+              <dd className="about-stat-num">
+                {stat.number}<span className={`about-stat-mark${stat.mark === '★' ? ' about-stat-mark--star' : ''}`}>{stat.mark}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </section>
   )
 }

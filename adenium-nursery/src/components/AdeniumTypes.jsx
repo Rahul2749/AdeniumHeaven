@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './AdeniumTypes.css'
-import LuxuryDecor from './LuxuryDecor'
-import obesumImg from '../assets/obesum_type.png'
-import arabicumImg from '../assets/arabicum_type.png'
+import NurseryPhoto from './NurseryPhoto'
+import { nurseryPhotoById } from '../data/nurseryPhotos'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -12,7 +11,8 @@ const typesData = [
   {
     title: 'Adenium',
     titleEm: 'Obesum',
-    image: obesumImg,
+    photo: nurseryPhotoById['white-rose-picotee'],
+    caption: 'Bloom detail · photographed at our nursery',
     desc: 'Often referred to as the quintessential "Desert Rose," the Obesum is celebrated globally for its spectacular floral displays. It produces an endless variety of vibrant, multi-layered flowers in shades of pink, red, white, and even bi-colour combinations.',
     features: [
       { icon: '✿', text: 'Famous for huge, colorful multi-petal blooms' },
@@ -29,7 +29,8 @@ const typesData = [
   {
     title: 'Adenium',
     titleEm: 'Arabicum',
-    image: arabicumImg,
+    photo: nurseryPhotoById['arabicum-broad-caudex'],
+    caption: 'Caudex and branching · photographed at our nursery',
     desc: 'The Arabicum is the undisputed king of form. It is cultivated primarily for its massive, squat, bonsai-like caudex and wild, structural branching. While its flowers are simpler, its sculptural beauty is unmatched in the plant world.',
     features: [
       { icon: '⛰', text: 'Massive, wide, low squat caudex' },
@@ -85,8 +86,8 @@ export default function AdeniumTypes() {
 
   return (
     <section id="adenium-types" className="adenium-types" ref={sectionRef} aria-label="Types of Adenium">
-      <LuxuryDecor type="flower" variant={1} right="-5%" top="10%" opacity={0.08} scale={1.5} rotation={15} parallaxSpeed={0.02} />
-      <LuxuryDecor type="petal" variant={2} left="5%" bottom="10%" opacity={0.12} scale={1.2} rotation={-30} parallaxSpeed={0.03} />
+
+
 
       <div className="types-inner">
         <div className="types-header" style={{ opacity: 0 }}>
@@ -104,8 +105,9 @@ export default function AdeniumTypes() {
           {typesData.map((type, i) => (
             <div key={i} className="type-card" style={{ opacity: 0 }}>
               <div className="type-card-visual">
-                <img src={type.image} alt={`${type.title} ${type.titleEm}`} className="type-card-img" loading="lazy" decoding="async" />
+                <NurseryPhoto photo={type.photo} className="type-card-img" sizes="(max-width: 992px) 90vw, 45vw" fit="contain" />
               </div>
+              <p className="type-photo-caption">{type.caption}</p>
               <div className="type-card-content">
                 <h3 className="type-title">{type.title} <em>{type.titleEm}</em></h3>
                 <div className="type-divider"></div>

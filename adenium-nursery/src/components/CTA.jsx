@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import './CTA.css'
-import LuxuryDecor from './LuxuryDecor'
 import Reveal from './Reveal'
 
 export default function CTA() {
@@ -19,9 +18,7 @@ export default function CTA() {
   return (
     <section id="contact" className="cta-section" ref={ref} aria-label="Contact and newsletter signup">
       <div className="cta-inner" style={{ position: 'relative', overflow: 'hidden', zIndex: 1 }}>
-        {/* Luxury Botanical Artwork inside the gradient box */}
-        <LuxuryDecor type="petal" variant={3} left="-2%" top="-2%" opacity={0.18} scale={0.8} rotation={25} parallaxSpeed={0.02} zIndex={0} />
-        <LuxuryDecor type="flower" variant={2} right="-5%" bottom="-5%" opacity={0.18} scale={1.5} rotation={-15} parallaxSpeed={0.03} zIndex={0} />
+
         <Reveal className="cta-content" delay={0.1} stagger={0.1}>
           <div className="section-eyebrow">Join Our Community</div>
           <h2 className="cta-headline">
@@ -29,7 +26,7 @@ export default function CTA() {
             <em>About Rare Arrivals</em>
           </h2>
           <p className="cta-body">
-            Join over 12,000 adenium enthusiasts receiving our monthly newsletter —
+            Join our community of adenium enthusiasts for our monthly newsletter —
             new variety alerts, care tips, and exclusive offers.
           </p>
 

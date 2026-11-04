@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './CareGuide.css'
-import LuxuryDecor from './LuxuryDecor'
-import careBannerImg from '../assets/care_banner.png'
+import NurseryPhoto from './NurseryPhoto'
+import { nurseryPhotoById } from '../data/nurseryPhotos'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -92,14 +92,16 @@ export default function CareGuide() {
 
   return (
     <section id="care" className="care-guide" ref={sectionRef} aria-label="Adenium Care Guide">
-      <LuxuryDecor type="flower" variant={1} left="-10%" top="5%" opacity={0.1} scale={1.5} rotation={-15} parallaxSpeed={0.02} />
-      <LuxuryDecor type="petal" variant={2} right="10%" bottom="10%" opacity={0.12} scale={0.8} rotation={30} parallaxSpeed={0.03} />
+
+
 
       <div className="care-inner">
         <div className="care-banner">
-          <img src={careBannerImg} alt="Adenium desert rose in warm sunlight" className="care-banner-img" loading="lazy" decoding="async" />
-          <div className="care-banner-overlay"></div>
+          <div className="care-photo-panel"><NurseryPhoto photo={nurseryPhotoById['golden-cream-double']} sizes="(max-width: 600px) 50vw, 35vw" /></div>
+          <div className="care-photo-panel"><NurseryPhoto photo={nurseryPhotoById['peach-blush-double']} sizes="(max-width: 600px) 50vw, 35vw" /></div>
+          <div className="care-photo-panel care-photo-panel--third"><NurseryPhoto photo={nurseryPhotoById['blush-pink-single']} sizes="35vw" /></div>
         </div>
+        <p className="care-photo-caption">Growing in natural light at our nursery in Tumsar.</p>
 
         <div className="care-header" style={{ opacity: 0 }}>
           <div className="section-eyebrow">The Art of Cultivation</div>

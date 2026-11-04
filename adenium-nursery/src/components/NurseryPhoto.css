@@ -1,0 +1,8 @@
+.nursery-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  /* Mild display corrections keep the original flower colours and markings. */
+  filter: brightness(var(--photo-brightness, 1)) contrast(1.015);
+}

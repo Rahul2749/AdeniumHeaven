@@ -1,70 +1,72 @@
-import { useEffect, useState } from 'react'
-import logoWithoutBg from '../assets/logo_withoutbg.png'
+import { useEffect, useRef, useState } from 'react'
 import './Navbar.css'
 
-const links = ['Collection', 'About', 'Process', 'Care', 'Contact']
+const links = [
+  { label: 'Collection', id: 'collection' },
+  { label: 'Our nursery', id: 'about' },
+  { label: 'Our process', id: 'process' },
+  { label: 'Plant care', id: 'care' },
+  { label: 'Contact', id: 'contact' },
+]
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const dialogRef = useRef(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const handleNav = (id) => {
-    const el = document.getElementById(id.toLowerCase())
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
-    setMenuOpen(false)
+  useEffect(() => {
+    if (!menuOpen) return
+    const previousOverflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    return () => { document.documentElement.style.overflow = previousOverflow }
+  }, [menuOpen])
+
+  const openMenu = () => {
+    dialogRef.current.showModal()
+    setMenuOpen(true)
   }
+  const closeMenu = () => dialogRef.current.close()
 
   return (
-    <header className={`navbar ${scrolled ? 'scrolled' : ''}`} role="banner">
+    <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <div className="navbar-inner">
-        <div className="navbar-logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} role="button" tabIndex={0} aria-label="Adenium Heaven — Back to top">
-          <img src={logoWithoutBg} alt="Adenium Heaven Logo" className="logo-image" />
-        </div>
-
+        <a className="navbar-logo" href="#home" aria-label="Adenium Heaven — home">Adenium Heaven</a>
         <nav className="navbar-links" aria-label="Main navigation">
-          {links.map(link => (
-            <button key={link} className="nav-link" onClick={() => handleNav(link)}>
-              {link}
-            </button>
+          {links.slice(0, 2).map(link => (
+            <a key={link.id} className="nav-link" href={`#${link.id}`}>{link.label}</a>
           ))}
-          <button className="nav-cta" onClick={() => handleNav('Collection')}>
-            Shop Now
-          </button>
         </nav>
-
-        <button
-          className={`hamburger ${menuOpen ? 'open' : ''}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav"
-        >
-          <span /><span /><span />
-        </button>
+        <button type="button" className="navbar-menu-toggle" onClick={openMenu}
+          aria-expanded={menuOpen} aria-controls="nursery-menu" aria-haspopup="dialog">Menu</button>
       </div>
-
-      <nav id="mobile-nav" className={`mobile-menu ${menuOpen ? 'open' : ''}`} aria-label="Mobile navigation" aria-hidden={!menuOpen}>
-        {links.map((link, i) => (
-          <button
-            key={link}
-            className="mobile-link"
-            style={{ animationDelay: `${i * 0.08}s` }}
-            onClick={() => handleNav(link)}
-          >
-            {link}
-          </button>
-        ))}
-        <button className="nav-cta mobile-cta" onClick={() => handleNav('Collection')}>
-          Shop Now
-        </button>
-      </nav>
+      <dialog ref={dialogRef} id="nursery-menu" className="nursery-menu"
+        aria-labelledby="nursery-menu-title" data-lenis-prevent
+        onClose={() => setMenuOpen(false)}
+        onClick={event => { if (event.target === event.currentTarget) closeMenu() }}>
+        <div className="nursery-menu-inner">
+          <div className="nursery-menu-header">
+            <p id="nursery-menu-title">Adenium Heaven</p>
+            <button type="button" className="nursery-menu-close" onClick={closeMenu}>Close <span aria-hidden="true">×</span></button>
+          </div>
+          <nav className="nursery-menu-links" aria-label="All sections">
+            {links.map((link, index) => (
+              <a key={link.id} href={`#${link.id}`} onClick={closeMenu}>
+                <span className="nursery-menu-index" aria-hidden="true">0{index + 1}</span>
+                {link.label}<span className="nursery-menu-arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </nav>
+          <p className="nursery-menu-footer">Grown with patience. &nbsp; Tumsar, India · Est. 2020</p>
+        </div>
+      </dialog>
     </header>
   )
 }

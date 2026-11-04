@@ -205,3 +205,13 @@
     padding: 1rem;
   }
 }
+
+/* Photographs replace the former cutout artwork. */
+.type-card { max-width: 600px; width: 100%; justify-self: center; }
+.type-card-visual { height: auto; aspect-ratio: 4 / 5; max-height: 520px; background: #e8e7df; }
+.type-card-visual .type-card-img { padding: 0; }
+.type-photo-caption { padding: .8rem 1.2rem; font-size: .7rem; color: #5f6b57; background: #f3f2eb; line-height: 1.5; }
+@media (max-width: 768px) {
+  .type-card-visual { height: auto; }
+  .type-card-visual .type-card-img { padding: 0; }
+}

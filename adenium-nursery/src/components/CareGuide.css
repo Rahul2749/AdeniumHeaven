@@ -168,3 +168,12 @@
     margin-bottom: 3rem;
   }
 }
+
+/* A triptych suits the portrait source photos without a severe panoramic crop. */
+.care-banner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; height: 360px; min-height: 0; max-height: none; aspect-ratio: auto; margin-bottom: .8rem; border-radius: 10px; }
+.care-photo-panel { height: 100%; min-width: 0; overflow: hidden; }
+.care-photo-caption { font-size: .72rem; color: #65705b; line-height: 1.6; margin-bottom: 4rem; text-align: center; }
+@media (max-width: 600px) {
+  .care-banner { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 250px; gap: 8px; }
+  .care-photo-panel--third { display: none; }
+}
