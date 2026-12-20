@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './Navbar.css'
+import { ShoppingBag, UserRound } from 'lucide-react'
+import { useCommerce } from '../commerce/CommerceContext'
 
 const links = [
   { label: 'Collection', id: 'collection' },
@@ -9,7 +11,8 @@ const links = [
   { label: 'Contact', id: 'contact' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ commerce = false }) {
+  const { count } = useCommerce()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const dialogRef = useRef(null)
@@ -35,7 +38,7 @@ export default function Navbar() {
   const closeMenu = () => dialogRef.current.close()
 
   return (
-    <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+    <header className={`navbar ${scrolled ? 'scrolled' : ''} ${commerce ? 'commerce-navbar' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <div className="navbar-inner">
         <a className="navbar-logo" href="#home" aria-label="Adenium Heaven — home">Adenium Heaven</a>
@@ -44,6 +47,10 @@ export default function Navbar() {
             <a key={link.id} className="nav-link" href={`#${link.id}`}>{link.label}</a>
           ))}
         </nav>
+        <div className="navbar-commerce-links">
+          <a href="#/account" aria-label="Customer account"><UserRound aria-hidden="true" /><span className="nav-account-label">Account</span></a>
+          <a href="#/cart" aria-label={`Shopping bag, ${count} items`}><ShoppingBag aria-hidden="true" /><span>{count}</span></a>
+        </div>
         <button type="button" className="navbar-menu-toggle" onClick={openMenu}
           aria-expanded={menuOpen} aria-controls="nursery-menu" aria-haspopup="dialog">Menu</button>
       </div>
@@ -57,6 +64,8 @@ export default function Navbar() {
             <button type="button" className="nursery-menu-close" onClick={closeMenu}>Close <span aria-hidden="true">×</span></button>
           </div>
           <nav className="nursery-menu-links" aria-label="All sections">
+            <a href="#/feedback" onClick={closeMenu}>Feedback & questions</a>
+            <a href="#/shop" onClick={closeMenu}><span className="nursery-menu-index" aria-hidden="true">↗</span>Shop the nursery<span className="nursery-menu-arrow" aria-hidden="true">↗</span></a>
             {links.map((link, index) => (
               <a key={link.id} href={`#${link.id}`} onClick={closeMenu}>
                 <span className="nursery-menu-index" aria-hidden="true">0{index + 1}</span>

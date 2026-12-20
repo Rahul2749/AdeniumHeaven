@@ -1,3 +1,11 @@
+/* Hide the native pointer only while its desktop replacement is mounted. */
+@media (hover: hover) and (pointer: fine) {
+  body:has(.cursor-dot),
+  body:has(.cursor-dot) * {
+    cursor: none;
+  }
+}
+
 .cursor-dot,
 .cursor-ring {
   position: fixed;

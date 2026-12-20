@@ -1,0 +1,31 @@
+# Install as /etc/systemd/system/adenium-staging.service.
+# Create a non-root adenium system user and place this checkout in /srv/adenium.
+# Put the completed .env.example at /etc/adenium/staging.env (mode 600).
+# Run npm ci, npm run build, db:setup and admin:create before enabling this unit.
+[Unit]
+Description=Adenium Heaven staging storefront and API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=adenium
+Group=adenium
+WorkingDirectory=/srv/adenium/adenium-nursery
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/adenium/staging.env
+ExecStartPre=/usr/bin/node server/check-config.js
+ExecStart=/usr/bin/node server/app.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-export function useScrollReveal(options = {}) {
+const defaultOptions = {}
+export function useScrollReveal(options = defaultOptions) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export function useScrollReveal(options = {}) {
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [options])
 
   return ref
 }

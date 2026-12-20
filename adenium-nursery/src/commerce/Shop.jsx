@@ -1,0 +1,2119 @@
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Minus,
+  Plus,
+  ShoppingBag,
+} from "lucide-react";
+import { money, navigate, price, useCommerce } from "./CommerceContext";
+import {
+  nurseryPhotos,
+  nurseryPhotoById,
+  photoEnquiryUrl,
+} from "../data/nurseryPhotos";
+import NurseryPhoto from "../components/NurseryPhoto";
+import "./Shop.css";
+import PlantCard from "./PlantCard";
+import Community, { CommunityInbox } from "./Community";
+import { openPayment } from "./PaymentCheckout";
+
+const typeLabel = {
+  exact: "Exact plant",
+  batch: "Batch listing",
+  enquiry: "Nursery photograph",
+};
+function settleBag(order, setBag) {
+  const key = `adenium-settled:${order.id}`;
+  if (!sessionStorage.getItem(`adenium-cart-for:${order.id}`)) return;
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, "1");
+  setBag((previous) =>
+    previous.flatMap((x) => {
+      const item = order.items.find((i) => i.id === x.id),
+        quantity = x.quantity - (item?.quantity || 0);
+      return quantity > 0 ? [{ ...x, quantity }] : [];
+    }),
+  );
+}
+const blankAddress = {
+  email: "",
+  name: "",
+  mobile: "",
+  address: "",
+  city: "",
+  state: "",
+  pin: "",
+};
+function Photo({ product, className = "" }) {
+  const { photosById } = useCommerce();
+  return (
+    <NurseryPhoto
+      photo={photosById[product.photoId]}
+      className={className}
+      fit={
+        product.type === "exact" || photosById[product.photoId]?.wholePlant
+          ? "contain"
+          : "cover"
+      }
+    />
+  );
+}
+function ErrorMessage({ error }) {
+  return error ? (
+    <p className="shop-error" role="alert">
+      {error}
+    </p>
+  ) : null;
+}
+function Intro({ eyebrow, title, children }) {
+  return (
+    <div className="shop-intro">
+      <div>
+        <p className="shop-eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+      </div>
+      {children}
+    </div>
+  );
+}
+function Product({ id }) {
+  const { products, add, bag, photosById } = useCommerce(),
+    p = products.find((x) => x.id === id);
+  if (!p) return <Empty title="This plant is not available." />;
+  const quantity = bag.find((x) => x.id === p.id)?.quantity || 0;
+  return (
+    <>
+      <div className="shop-product">
+        <div className="shop-product-photo">
+          <Photo product={p} />
+          <div className="shop-photo-caption">
+            <span>TUMSAR / OUR NURSERY</span>
+            <span>{p.reference}</span>
+          </div>
+        </div>
+        <section className="shop-product-copy">
+          <a className="shop-back" href="#/shop">
+            <ArrowLeft size={14} /> Back to collection
+          </a>
+          <p className="shop-eyebrow">
+            {typeLabel[p.type]} / {p.reference}
+          </p>
+          <h1>{p.name}</h1>
+          {p.type !== "enquiry" && (
+            <div>
+              <p className="shop-price">
+                {money(price(p))}{" "}
+                {p.discount > 0 && <del>{money(p.price)}</del>}
+              </p>
+              <p className="shop-stock">
+                {p.stock > 0
+                  ? `${p.stock} available${p.discount ? ` · ${p.discount}% off` : ""}`
+                  : "Sold out"}
+              </p>
+            </div>
+          )}
+          <p className="shop-product-description">{p.description}</p>
+          <p className="shop-note">
+            {p.type === "exact"
+              ? "You receive the exact plant pictured."
+              : p.type === "batch"
+                ? "This photograph shows a representative bloom. Plant shape and flowers vary. Flowering on delivery is not guaranteed."
+                : "Names describe the photographed plant. Contact us to confirm the variety, price and availability."}
+          </p>
+          {p.type !== "enquiry" && (
+            <dl className="shop-specs">
+              <div>
+                <dt>Plant size</dt>
+                <dd>{p.size}</dd>
+              </div>
+              <div>
+                <dt>Ships as</dt>
+                <dd>{p.shipsAs}</dd>
+              </div>
+            </dl>
+          )}
+          {p.type === "enquiry" ? (
+            <a
+              className="shop-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={photoEnquiryUrl(photosById[p.photoId])}
+            >
+              Enquire about this plant <ArrowUpRight size={18} />
+            </a>
+          ) : (
+            <button
+              className="shop-primary"
+              disabled={!p.stock || quantity >= p.stock}
+              onClick={() => {
+                add(p);
+              }}
+            >
+              {!p.stock
+                ? "Sold out"
+                : quantity >= p.stock
+                  ? "Already in your bag"
+                  : "Add to bag"}{" "}
+              <Plus size={18} />
+            </button>
+          )}
+          <a className="shop-link" href="#/cart">
+            View your bag →
+          </a>
+          <a className="shop-link" href="#/feedback">
+            General feedback & questions
+          </a>
+        </section>
+      </div>
+      <div className="shop-page shop-product-community">
+        <Community productId={p.id} productName={p.name} />
+      </div>
+    </>
+  );
+}
+function Catalog() {
+  const { products, photosById } = useCommerce(),
+    [filter, setFilter] = useState("all");
+  const visible = products.filter(
+    (p) =>
+      filter === "all" ||
+      (filter === "available"
+        ? p.type !== "enquiry" && p.stock > 0
+        : p.type === "exact"),
+  );
+  return (
+    <section className="shop-page shop-catalog">
+      <Intro eyebrow="Grown in Tumsar" title="Find your next favourite." />
+      <div className="shop-filter" aria-label="Filter plants">
+        {[
+          ["all", "All plants"],
+          ["available", "Available to buy"],
+          ["exact", "Exact specimens"],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="shop-grid">
+        {visible.map((p) => (
+          <PlantCard key={p.id} product={p} photo={photosById[p.photoId]} />
+        ))}
+      </div>
+      {!visible.length && (
+        <p className="shop-note">
+          There are no plants in this selection right now.
+        </p>
+      )}
+    </section>
+  );
+}
+function Empty({
+  title = "A little room for something remarkable.",
+  children,
+}) {
+  return (
+    <div className="shop-empty">
+      <ShoppingBag size={26} />
+      <h1>{title}</h1>
+      {children}
+      <a href="#/shop" className="shop-primary">
+        Explore the plants <ArrowUpRight size={18} />
+      </a>
+    </div>
+  );
+}
+function Summary({ quote, children }) {
+  return (
+    <aside className="shop-summary">
+      <h2>Your selection</h2>
+      {quote.items.map((item) => (
+        <div className="shop-summary-row" key={item.id}>
+          <span>
+            {item.name} × {item.quantity}
+          </span>
+          <span>{money(item.unit * item.quantity)}</span>
+        </div>
+      ))}
+      <div className="shop-summary-row">
+        <span>Plants</span>
+        <span>{money(quote.subtotal)}</span>
+      </div>
+      <div className="shop-summary-row">
+        <span>Shipping</span>
+        <span>{money(quote.shipping)}</span>
+      </div>
+      <div className="shop-summary-row shop-total">
+        <span>Total</span>
+        <span>{money(quote.total)}</span>
+      </div>
+      <p className="shop-note">{quote.dispatch}</p>
+      {children}
+    </aside>
+  );
+}
+function PendingOrderNotice() {
+  const { api } = useCommerce();
+  const [pending, setPending] = useState(null);
+  useEffect(() => {
+    let active = true;
+    let attempt;
+    try {
+      attempt = JSON.parse(
+        sessionStorage.getItem("adenium-checkout") || "null",
+      );
+    } catch {
+      return;
+    }
+    if (!attempt) return;
+    api("/checkout/recover", { method: "POST", body: attempt })
+      .then((order) => {
+        if (!active || !order) return;
+        sessionStorage.setItem(`adenium-order:${order.id}`, attempt.token);
+        sessionStorage.setItem(
+          `adenium-cart-for:${order.id}`,
+          attempt.fingerprint,
+        );
+        localStorage.setItem("adenium-last-order", order.id);
+        if (order.paymentStatus === "pending") setPending(order);
+        else sessionStorage.removeItem("adenium-checkout");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [api]);
+  return pending ? (
+    <div className="shop-pending-notice">
+      <p>
+        You have a saved checkout. Check its payment status before placing
+        another order.
+      </p>
+      <a className="shop-link" href={`#/order/${pending.id}`}>
+        Continue saved order →
+      </a>
+    </div>
+  ) : null;
+}
+function Cart() {
+  const { bag, products, setQuantity } = useCommerce();
+  if (!bag.length)
+    return (
+      <Empty>
+        <PendingOrderNotice />
+        <p>Your bag is empty.</p>
+      </Empty>
+    );
+  const selected = bag.map((item) => ({
+      ...item,
+      product: products.find((p) => p.id === item.id),
+    })),
+    subtotal = selected.reduce(
+      (n, x) => n + (x.product ? price(x.product) * x.quantity : 0),
+      0,
+    );
+  const invalid = selected.some(
+    (x) =>
+      !x.product ||
+      x.product.type === "enquiry" ||
+      x.quantity > x.product.stock,
+  );
+  return (
+    <section className="shop-page">
+      <Intro eyebrow="Your selection" title="The bag.">
+        <a className="shop-link" href="#/shop">
+          Continue exploring
+        </a>
+      </Intro>
+      <PendingOrderNotice />
+      <div className="shop-split">
+        <div>
+          {selected.map(({ id, quantity, product: p }) => (
+            <article className="shop-bag-item" key={id}>
+              {p && (
+                <a href={`#/plant/${id}`}>
+                  <Photo product={p} />
+                </a>
+              )}
+              <div>
+                <p className="shop-eyebrow">
+                  {p?.reference} · {typeLabel[p?.type]}
+                </p>
+                <h2>{p?.name || "Plant unavailable"}</h2>
+                {p && <p>{money(price(p) * quantity)}</p>}
+                {(!p || quantity > p.stock || p.type === "enquiry") && (
+                  <p className="shop-error">
+                    Availability changed. Update or remove this item.
+                  </p>
+                )}
+                <div className="shop-bag-actions">
+                  <div className="shop-quantity">
+                    <button
+                      aria-label={`Decrease ${p?.name || "plant"} quantity`}
+                      onClick={() => setQuantity(id, quantity - 1)}
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span>{quantity}</span>
+                    <button
+                      aria-label={`Increase ${p?.name || "plant"} quantity`}
+                      disabled={!p || quantity >= p.stock || quantity >= 100}
+                      onClick={() => setQuantity(id, quantity + 1)}
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                  <button
+                    className="shop-link"
+                    onClick={() => setQuantity(id, 0)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+          <p className="shop-note">
+            Adding a plant to your bag does not reserve it. We recheck stock and
+            prices before payment.
+          </p>
+        </div>
+        <aside className="shop-summary">
+          <h2>A thoughtful selection.</h2>
+          <div className="shop-summary-row shop-total">
+            <span>Plants</span>
+            <span>{money(subtotal)}</span>
+          </div>
+          <p className="shop-note">
+            Shipping is calculated using your delivery PIN code.
+          </p>
+          <button
+            className="shop-primary"
+            disabled={invalid}
+            onClick={() => navigate("checkout")}
+          >
+            Continue to delivery <ArrowUpRight size={18} />
+          </button>
+        </aside>
+      </div>
+    </section>
+  );
+}
+function DeliveryForm({ value, onChange, children }) {
+  return (
+    <>
+      <div className="shop-form-grid">
+        {Object.keys(blankAddress).map((key) => (
+          <label
+            key={key}
+            className={
+              ["email", "address"].includes(key) ? "shop-span-two" : ""
+            }
+          >
+            {
+              {
+                email: "Email address",
+                name: "Full name",
+                mobile: "Mobile number",
+                address: "Street address",
+                city: "City",
+                state: "State",
+                pin: "PIN code",
+              }[key]
+            }
+            <input
+              name={key}
+              type={key === "email" ? "email" : "text"}
+              required
+              maxLength={250}
+              autoComplete={
+                {
+                  email: "email",
+                  name: "name",
+                  mobile: "tel-national",
+                  address: "street-address",
+                  city: "address-level2",
+                  state: "address-level1",
+                  pin: "postal-code",
+                }[key]
+              }
+              inputMode={
+                ["mobile", "pin"].includes(key) ? "numeric" : undefined
+              }
+              pattern={
+                key === "mobile"
+                  ? "[6-9][0-9]{9}"
+                  : key === "pin"
+                    ? "[1-9][0-9]{5}"
+                    : undefined
+              }
+              value={value[key]}
+              onChange={(e) => onChange({ ...value, [key]: e.target.value })}
+            />
+          </label>
+        ))}
+      </div>
+      {children}
+    </>
+  );
+}
+function Checkout() {
+  const { api, bag, user, config } = useCommerce(),
+    [address, setAddress] = useState({
+      ...blankAddress,
+      email: user?.email || "",
+    }),
+    [quote, setQuote] = useState(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [saveAddress, setSaveAddress] = useState(false),
+    [accepted, setAccepted] = useState(false),
+    [selectedProvider, setProvider] = useState(
+      config.paymentProviders?.find((option) => option.enabled)?.id || "",
+    );
+  const provider =
+    config.paymentProviders?.find(
+      (option) => option.id === selectedProvider && option.enabled,
+    )?.id ||
+    config.paymentProviders?.find((option) => option.enabled)?.id ||
+    "";
+  const providerAvailable = config.paymentProviders?.some(
+    (option) => option.id === provider && option.enabled,
+  );
+  useEffect(() => {
+    if (user)
+      api("/address")
+        .then((a) => {
+          if (a) setAddress(a);
+        })
+        .catch(() => {});
+  }, [user, api]);
+  if (!bag.length) return <Empty title="Your bag is empty." />;
+  const review = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      setQuote(
+        await api("/quote", {
+          method: "POST",
+          body: { items: bag, pin: address.pin },
+        }),
+      );
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const pay = async () => {
+    if (!providerAvailable) return;
+    setBusy(true);
+    setError("");
+    try {
+      let recovering;
+      try {
+        recovering = JSON.parse(
+          sessionStorage.getItem("adenium-checkout") || "null",
+        );
+      } catch {
+        /* Discard an invalid saved checkout. */
+      }
+      if (recovering) {
+        const recovered = await api("/checkout/recover", {
+          method: "POST",
+          body: recovering,
+        });
+        if (recovered) {
+          sessionStorage.setItem(
+            `adenium-order:${recovered.id}`,
+            recovering.token,
+          );
+          navigate(`order/${recovered.id}`);
+          sessionStorage.setItem(
+            `adenium-cart-for:${recovered.id}`,
+            recovering.fingerprint,
+          );
+          return;
+        }
+      }
+      const fresh = await api("/quote", {
+        method: "POST",
+        body: { items: bag, pin: address.pin },
+      });
+      if (fresh.quoteHash !== quote.quoteHash) {
+        setQuote(fresh);
+        setAccepted(false);
+        throw new Error(
+          "The total changed. Review it and accept the updated order before paying.",
+        );
+      }
+      let attempt;
+      const fingerprint = JSON.stringify({ bag, address });
+      try {
+        attempt = JSON.parse(
+          sessionStorage.getItem("adenium-checkout") || "null",
+        );
+      } catch {
+        /* Create a new attempt. */
+      }
+      if (!attempt || attempt.fingerprint !== fingerprint)
+        attempt = {
+          fingerprint,
+          requestKey: crypto.randomUUID(),
+          token: crypto.randomUUID() + crypto.randomUUID(),
+        };
+      sessionStorage.setItem("adenium-checkout", JSON.stringify(attempt));
+      if (saveAddress && user)
+        await api("/address", { method: "PUT", body: address });
+      const result = await api("/checkout", {
+        method: "POST",
+        body: {
+          items: bag,
+          address,
+          quoteHash: quote.quoteHash,
+          ...attempt,
+          termsAccepted: accepted,
+          provider,
+        },
+      });
+      sessionStorage.setItem(`adenium-order:${result.order.id}`, attempt.token);
+      sessionStorage.setItem(
+        `adenium-cart-for:${result.order.id}`,
+        fingerprint,
+      );
+      // Persist a private tracking link before opening the external payment window.
+      localStorage.setItem("adenium-last-order", result.order.id);
+      if (result.preview) {
+        navigate(`order/${result.order.id}`);
+        return;
+      }
+      await openPayment(result.checkout);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="shop-page">
+      <p className="shop-steps">
+        BAG / <strong>DELIVERY</strong> / PAYMENT
+      </p>
+      <Intro eyebrow="Checkout" title="A good journey home.">
+        <a className="shop-link" href="#/cart">
+          ← Back to bag
+        </a>
+      </Intro>
+      <div className="shop-split">
+        <div>
+          {!quote ? (
+            <form onSubmit={review}>
+              <p>
+                {user ? (
+                  "Your delivery details."
+                ) : (
+                  <>
+                    Continue as a guest, or{" "}
+                    <a href="#/account" className="shop-link">
+                      sign in
+                    </a>{" "}
+                    to use a saved address.
+                  </>
+                )}
+              </p>
+              <DeliveryForm value={address} onChange={setAddress} />
+              {user && (
+                <label className="shop-check">
+                  <input
+                    type="checkbox"
+                    checked={saveAddress}
+                    onChange={(e) => setSaveAddress(e.target.checked)}
+                  />{" "}
+                  Save this address to my account
+                </label>
+              )}
+              <ErrorMessage error={error} />
+              <button className="shop-primary" disabled={busy}>
+                {busy ? "Checking delivery…" : "Review order"}{" "}
+                <ArrowUpRight size={18} />
+              </button>
+            </form>
+          ) : (
+            <>
+              <h2>Ready for its new home.</h2>
+              <p className="shop-address">
+                {address.name}
+                <br />
+                {address.address}
+                <br />
+                {address.city}, {address.state} {address.pin}
+                <br />
+                {address.mobile}
+                <br />
+                {address.email}
+              </p>
+              <button
+                className="shop-link"
+                onClick={() => {
+                  setQuote(null);
+                  setAccepted(false);
+                  setError("");
+                }}
+              >
+                Edit delivery details
+              </button>
+              <p className="shop-note">
+                {config.preview
+                  ? "Local preview: payment is simulated. Please use fictional contact and delivery details."
+                  : "Your chosen provider opens a secure payment page. We confirm your order after verifying payment."}
+              </p>
+              <fieldset className="shop-payment-options">
+                <legend>Pay securely with</legend>
+                {(config.paymentProviders || []).map((option) => (
+                  <label
+                    key={option.id}
+                    className={`shop-check${option.enabled ? "" : " shop-payment-disabled"}`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-provider"
+                      disabled={!option.enabled || busy}
+                      checked={provider === option.id}
+                      onChange={() => setProvider(option.id)}
+                    />
+                    <span>
+                      {option.name}
+                      {!option.enabled && <small>Currently unavailable</small>}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              <label className="shop-check">
+                <input
+                  type="checkbox"
+                  checked={accepted}
+                  onChange={(e) => setAccepted(e.target.checked)}
+                />
+                <span>
+                  I agree to the{" "}
+                  <a href="#/policy/terms" target="_blank">
+                    terms
+                  </a>
+                  ,{" "}
+                  <a href="#/policy/shipping" target="_blank">
+                    shipping
+                  </a>{" "}
+                  and{" "}
+                  <a href="#/policy/returns" target="_blank">
+                    cancellation & damage policy
+                  </a>
+                  .
+                </span>
+              </label>
+              <ErrorMessage error={error} />
+              <button
+                className="shop-primary"
+                disabled={
+                  !accepted ||
+                  busy ||
+                  !config.paymentsReady ||
+                  !providerAvailable
+                }
+                onClick={pay}
+              >
+                {busy
+                  ? "Preparing checkout…"
+                  : config.preview
+                    ? "Create sample order"
+                    : `Pay ${money(quote.total)}`}{" "}
+                <ArrowUpRight size={18} />
+              </button>
+              {!config.paymentsReady && (
+                <p className="shop-note">
+                  Payments are being configured. Please enquire with the
+                  nursery.
+                </p>
+              )}
+            </>
+          )}
+        </div>
+        {quote ? (
+          <Summary quote={quote} />
+        ) : (
+          <aside className="shop-summary">
+            <h2>Delivery, with care.</h2>
+            <p className="shop-note">
+              Enter your PIN code to check delivery coverage and see your final
+              total.
+            </p>
+            <a className="shop-link" href="#/policy/shipping">
+              Shipping information →
+            </a>
+          </aside>
+        )}
+      </div>
+    </section>
+  );
+}
+function Order({ id }) {
+  const { api, config, setBag, refresh } = useCommerce(),
+    [order, setOrder] = useState(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  const access = new URLSearchParams(
+    window.location.hash.split("?")[1] || "",
+  ).get("access");
+  const headers = {
+    "x-order-token":
+      access || sessionStorage.getItem(`adenium-order:${id}`) || "",
+  };
+  const load = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const o = await api(`/orders/${id}/reconcile`, {
+        method: "POST",
+        headers,
+        body: {},
+      });
+      setOrder(o);
+      if (["expired", "refund_pending"].includes(o.paymentStatus))
+        sessionStorage.removeItem("adenium-checkout");
+      if (["paid", "refund_required", "refunded"].includes(o.paymentStatus)) {
+        sessionStorage.removeItem("adenium-checkout");
+        settleBag(o, setBag);
+        await refresh();
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (access) {
+      sessionStorage.setItem(`adenium-order:${id}`, access);
+      history.replaceState(null, "", `#/order/${id}`);
+    }
+    const timer = setTimeout(load, 0);
+    return () => clearTimeout(timer);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const simulate = async () => {
+    setBusy(true);
+    try {
+      const o = await api(`/orders/${id}/preview-payment`, {
+        method: "POST",
+        headers,
+        body: {},
+      });
+      setOrder(o);
+      settleBag(o, setBag);
+      sessionStorage.removeItem("adenium-checkout");
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const retry = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api(`/orders/${id}/payment-session`, {
+        method: "POST",
+        headers,
+        body: {},
+      });
+      setOrder(result.order);
+      if (result.checkout) await openPayment(result.checkout);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="shop-page">
+      <ErrorMessage error={error} />
+      {!order ? (
+        <p>Loading your order…</p>
+      ) : (
+        <>
+          <Intro
+            eyebrow={`Order / ${order.id.slice(0, 8).toUpperCase()}`}
+            title={
+              order.paymentStatus === "paid" ? (
+                <>
+                  A new chapter
+                  <br />
+                  for your collection.
+                </>
+              ) : order.paymentStatus === "refunded" ? (
+                "Refund processed."
+              ) : order.paymentStatus === "refund_required" ? (
+                "Your payment needs attention."
+              ) : (
+                "Your order is saved."
+              )
+            }
+          />
+          <div className="shop-split">
+            <div>
+              <p className="shop-order-status">
+                <Check size={18} />{" "}
+                {
+                  {
+                    paid: "Payment confirmed",
+                    pending: "Awaiting payment verification",
+                    expired: "Reservation expired",
+                    refund_pending: "Refund processing",
+                    refunded: "Full refund processed",
+                    refund_required:
+                      "Payment received — nursery resolution required",
+                  }[order.paymentStatus]
+                }
+              </p>
+              <p className="shop-note">
+                {config.preview
+                  ? "Sample order only. No payment has been collected."
+                  : order.paymentStatus === "expired"
+                    ? "Check payment status before starting another order. Any late payment will be reviewed."
+                    : "Payment and shipping updates appear here. Keep this private order link or sign in with the order email."}
+              </p>
+              {order.paymentStatus === "pending" && (
+                <p className="shop-note">
+                  Stock is held until{" "}
+                  {new Date(order.expires).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                  . Check payment status before starting a new order.
+                </p>
+              )}
+              {order.paymentStatus === "paid" && (
+                <ol className="shop-timeline">
+                  {["unfulfilled", "packing", "shipped", "delivered"].map(
+                    (state, i) => (
+                      <li
+                        key={state}
+                        className={
+                          [
+                            "unfulfilled",
+                            "packing",
+                            "shipped",
+                            "delivered",
+                          ].indexOf(order.fulfillment) >= i
+                            ? "done"
+                            : ""
+                        }
+                      >
+                        {
+                          ["Confirmed", "Preparing", "Dispatched", "Delivered"][
+                            i
+                          ]
+                        }
+                      </li>
+                    ),
+                  )}
+                </ol>
+              )}
+              {order.tracking && (
+                <p className="shop-note">
+                  {order.tracking.courier} · Tracking number:{" "}
+                  {order.tracking.number}
+                </p>
+              )}
+              {order.items.map((item) => (
+                <article className="shop-bag-item" key={item.id}>
+                  <Photo product={item} />
+                  <div>
+                    <p className="shop-eyebrow">
+                      {item.reference} · {typeLabel[item.type]}
+                    </p>
+                    <h2>{item.name}</h2>
+                    <p>
+                      Quantity {item.quantity} · {money(item.unit)}
+                    </p>
+                    <p className="shop-note">
+                      {item.size} · {item.shipsAs}
+                    </p>
+                  </div>
+                </article>
+              ))}
+              <ErrorMessage error={null} />
+              <div className="shop-actions">
+                {config.preview && order.paymentStatus === "pending" && (
+                  <button
+                    className="shop-primary"
+                    disabled={busy}
+                    onClick={simulate}
+                  >
+                    Simulate successful payment →
+                  </button>
+                )}
+                {!config.preview &&
+                  order.paymentStatus === "pending" &&
+                  order.gatewayId &&
+                  !order.gatewayId.startsWith("creating:") && (
+                    <button
+                      className="shop-primary"
+                      disabled={busy}
+                      onClick={retry}
+                    >
+                      Continue payment →
+                    </button>
+                  )}
+                <button
+                  className="shop-secondary"
+                  onClick={load}
+                  disabled={busy}
+                >
+                  Refresh payment status
+                </button>
+              </div>
+              <a className="shop-link" href="#/account">
+                My account & orders →
+              </a>
+            </div>
+            <Summary quote={order} />
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Account() {
+  const { user, config, api, refresh, previewSession, signOut } = useCommerce(),
+    [email, setEmail] = useState(""),
+    [code, setCode] = useState(""),
+    [sent, setSent] = useState(false),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [orders, setOrders] = useState([]),
+    [address, setAddress] = useState(blankAddress),
+    [message, setMessage] = useState(""),
+    [addressOpen, setAddressOpen] = useState(false);
+  useEffect(() => {
+    if (user)
+      Promise.all([api("/orders"), api("/address")])
+        .then(([o, a]) => {
+          setOrders(o);
+          if (a) setAddress(a);
+        })
+        .catch((e) => setError(e.message));
+  }, [user, api]);
+  const login = async (e) => {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      await api(sent ? "/auth/verify-code" : "/auth/request-code", {
+        method: "POST",
+        body: { email, code },
+      });
+      if (!sent) setSent(true);
+      else await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const lastOrder = localStorage.getItem("adenium-last-order");
+  if (!user)
+    return (
+      <div className="shop-account">
+        <div className="shop-account-image">
+          <NurseryPhoto photo={nurseryPhotoById["crimson-rose-double"]} />
+        </div>
+        <section className="shop-account-copy">
+          <p className="shop-eyebrow">A space for your collection</p>
+          <h1>
+            Welcome
+            <br />
+            back.
+          </h1>
+          <p>Your orders, delivery updates and saved details, together.</p>
+          {config.preview ? (
+            <>
+              <p className="shop-note">
+                Local preview: open a sample account. No email is sent.
+              </p>
+              <button
+                className="shop-primary"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await previewSession("customer");
+                  } catch (e) {
+                    setError(e.message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Open preview account →
+              </button>
+            </>
+          ) : (
+            <form onSubmit={login}>
+              <label>
+                Email address
+                <input
+                  type="email"
+                  value={email}
+                  disabled={sent}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </label>
+              {sent && (
+                <label>
+                  Code from your email
+                  <input
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                </label>
+              )}
+              <button
+                className="shop-primary"
+                disabled={busy || !config.accountsReady}
+              >
+                {busy
+                  ? "Please wait…"
+                  : sent
+                    ? "Verify & sign in"
+                    : "Send sign-in code"}{" "}
+                →
+              </button>
+              {sent && (
+                <button
+                  className="shop-link"
+                  type="button"
+                  onClick={() => {
+                    setSent(false);
+                    setCode("");
+                  }}
+                >
+                  Use a different email or request another code
+                </button>
+              )}
+            </form>
+          )}
+          <ErrorMessage error={error} />
+          {!config.accountsReady && (
+            <p className="shop-note">
+              Customer sign-in will open soon. You can browse and enquire in the
+              meantime.
+            </p>
+          )}
+          {lastOrder && (
+            <a className="shop-link" href={`#/order/${lastOrder}`}>
+              Return to your recent order →
+            </a>
+          )}
+          <a className="shop-link" href="#/cart">
+            Continue as a guest →
+          </a>
+        </section>
+      </div>
+    );
+  return (
+    <section className="shop-page">
+      <Intro eyebrow={user.email} title="Your growing collection.">
+        <button
+          className="shop-link"
+          onClick={async () => {
+            await signOut();
+            setOrders([]);
+          }}
+        >
+          Sign out
+        </button>
+      </Intro>
+      <ErrorMessage error={error} />
+      <div className="shop-split">
+        <div>
+          <h2>My orders</h2>
+          {orders.length ? (
+            orders.map((o) => (
+              <a className="shop-order-row" href={`#/order/${o.id}`} key={o.id}>
+                <div>
+                  <p className="shop-eyebrow">
+                    {o.id.slice(0, 8).toUpperCase()} /{" "}
+                    {new Date(o.created).toLocaleDateString("en-IN")}
+                  </p>
+                  <p>{o.items.map((i) => i.name).join(", ")}</p>
+                  <span className="shop-note">
+                    {o.paymentStatus.replaceAll("_", " ")} · {o.fulfillment}
+                  </span>
+                </div>
+                <span>{money(o.total)} ↗</span>
+              </a>
+            ))
+          ) : (
+            <p className="shop-note">
+              Orders placed with this verified email will appear here.
+            </p>
+          )}
+          {lastOrder && !orders.some((o) => o.id === lastOrder) && (
+            <a className="shop-link" href={`#/order/${lastOrder}`}>
+              View recent guest order →
+            </a>
+          )}
+        </div>
+        <div className="shop-summary">
+          <h2>Delivery address</h2>
+          <button
+            className="shop-link"
+            onClick={() => setAddressOpen(!addressOpen)}
+          >
+            {addressOpen ? "Close editor" : "Edit saved address"}
+          </button>
+          {addressOpen ? (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                try {
+                  await api("/address", { method: "PUT", body: address });
+                  setMessage("Address saved.");
+                  setError("");
+                } catch (e) {
+                  setError(e.message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <DeliveryForm value={address} onChange={setAddress} />
+              <button className="shop-primary" disabled={busy}>
+                Save address
+              </button>
+              <p role="status">{message}</p>
+            </form>
+          ) : (
+            <p className="shop-note">
+              {address.address
+                ? `${address.address}, ${address.city}, ${address.pin}`
+                : "Save an address to make your next checkout easier."}
+            </p>
+          )}
+          {user.admin && (
+            <a href="#/admin" className="shop-link">
+              Open nursery desk →
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Admin() {
+  const { user, config, api, previewSession, refresh } = useCommerce(),
+    [tab, setTab] = useState("plants"),
+    [products, setProducts] = useState([]),
+    [orders, setOrders] = useState([]),
+    [settings, setSettings] = useState(config.settings),
+    [error, setError] = useState(""),
+    [message, setMessage] = useState(""),
+    [busy, setBusy] = useState(false),
+    [health, setHealth] = useState(null),
+    [editing, setEditing] = useState(null),
+    [refundId, setRefundId] = useState(null),
+    [factor, setFactor] = useState(null),
+    [qr, setQr] = useState(""),
+    [otp, setOtp] = useState(""),
+    [tracking, setTracking] = useState({});
+  const mfaReady = config.preview || user?.aal === "aal2";
+  const load = async () => {
+    try {
+      const [p, o, h] = await Promise.all([
+        api("/admin/products"),
+        api("/admin/orders"),
+        api("/admin/health"),
+      ]);
+      setProducts(p);
+      setOrders(o);
+      setHealth(h);
+      setError("");
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  useEffect(() => {
+    if (user?.admin && mfaReady) {
+      const timer = setTimeout(load, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [user, mfaReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  const run = async (fn, msg) => {
+    setBusy(true);
+    setError("");
+    try {
+      await fn();
+      setMessage(msg);
+      await load();
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const beginMfa = async () => {
+    setBusy(true);
+    try {
+      const result = await api("/auth/mfa/setup", { method: "POST", body: {} });
+      setFactor(true);
+      setQr(result.qr || "");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!user?.admin)
+    return (
+      <section className="shop-page">
+        <Intro eyebrow="Owner access" title="Nursery desk." />
+        <p className="shop-note">
+          Manage your plants, prices, stock and customer orders.
+        </p>
+        {config.preview ? (
+          <button
+            className="shop-primary"
+            onClick={() =>
+              run(
+                () => previewSession("admin"),
+                "Preview owner session opened.",
+              )
+            }
+            disabled={busy}
+          >
+            Open local preview admin →
+          </button>
+        ) : (
+          <a className="shop-primary" href="#/account">
+            Sign in with the owner account →
+          </a>
+        )}
+        <ErrorMessage error={error} />
+      </section>
+    );
+  if (!mfaReady)
+    return (
+      <section className="shop-page shop-mfa">
+        <Intro eyebrow="Owner security" title="Verify your authenticator." />
+        {!factor ? (
+          <button className="shop-primary" disabled={busy} onClick={beginMfa}>
+            Set up or verify authenticator →
+          </button>
+        ) : (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setBusy(true);
+              try {
+                await api("/auth/mfa/verify", {
+                  method: "POST",
+                  body: { code: otp },
+                });
+                await refresh();
+              } catch (e) {
+                setError(e.message);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {qr && (
+              <>
+                <p>Scan with your authenticator app, then enter its code.</p>
+                <img
+                  className="shop-qr"
+                  src={qr}
+                  alt="Authenticator enrolment QR code"
+                />
+              </>
+            )}
+            <label>
+              Authenticator code
+              <input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                required
+              />
+            </label>
+            <button className="shop-primary" disabled={busy}>
+              Verify owner access
+            </button>
+          </form>
+        )}
+        <ErrorMessage error={error} />
+      </section>
+    );
+  return (
+    <div className="shop-admin">
+      <aside className="shop-admin-side">
+        <h2>
+          Nursery
+          <br />
+          desk.
+        </h2>
+        {[
+          ["plants", "Plants & stock"],
+          ["orders", "Orders"],
+          ["community", "Reviews & messages"],
+          ["delivery", "Delivery & policies"],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            aria-current={tab === key ? "page" : undefined}
+            onClick={() => {
+              setTab(key);
+              setEditing(null);
+              setMessage("");
+              setError("");
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        <a href="#/shop">View storefront ↗</a>
+      </aside>
+      <section className="shop-admin-content">
+        <Intro
+          eyebrow="Adenium Heaven / Owner"
+          title={
+            tab === "plants"
+              ? "Plants & stock"
+              : tab === "orders"
+                ? "Orders"
+                : tab === "community"
+                  ? "Reviews & messages"
+                  : "Delivery & policies"
+          }
+        >
+          {tab === "plants" && (
+            <button
+              className="shop-secondary"
+              onClick={() =>
+                setEditing({
+                  name: "",
+                  description: "",
+                  photoId: nurseryPhotos[0].id,
+                  type: "enquiry",
+                  price: 0,
+                  discount: 0,
+                  stock: 0,
+                  size: "",
+                  shipsAs: "",
+                  published: false,
+                })
+              }
+            >
+              Add listing +
+            </button>
+          )}
+        </Intro>
+        <ErrorMessage error={error} />
+        <p className="shop-save-status" role="status">
+          {message}
+        </p>
+        {tab === "plants" && (
+          <>
+            {editing ? (
+              <ProductEditor
+                value={editing}
+                setValue={setEditing}
+                busy={busy}
+                onCancel={() => setEditing(null)}
+                onSave={(e) => {
+                  e.preventDefault();
+                  run(async () => {
+                    await api(
+                      editing.id
+                        ? `/admin/products/${editing.id}`
+                        : "/admin/products",
+                      { method: editing.id ? "PUT" : "POST", body: editing },
+                    );
+                    setEditing(null);
+                  }, "Plant saved. The storefront now reflects your changes.");
+                }}
+              />
+            ) : (
+              <div>
+                {products.map((p) => (
+                  <article key={p.id} className="shop-inventory">
+                    <Photo product={p} />
+                    <div>
+                      <p className="shop-eyebrow">
+                        {p.reference} · {typeLabel[p.type]} ·{" "}
+                        {p.published ? "Published" : "Draft"}
+                      </p>
+                      <h2>{p.name}</h2>
+                      <p className="shop-note">
+                        {p.type === "enquiry"
+                          ? "Enquiry only"
+                          : `${money(price(p))} · ${p.stock} available${p.discount ? ` · ${p.discount}% off` : ""}`}
+                      </p>
+                      <button
+                        className="shop-link"
+                        onClick={() => setEditing({ ...p })}
+                      >
+                        Edit price, stock & details →
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        {tab === "orders" && (
+          <>
+            {!orders.length && <p>No orders yet.</p>}
+            {orders.map((o) => (
+              <article className="shop-admin-order" key={o.id}>
+                <div className="shop-admin-order-header">
+                  <div>
+                    <p className="shop-eyebrow">
+                      {o.id.slice(0, 8).toUpperCase()} ·{" "}
+                      {new Date(o.created).toLocaleDateString("en-IN")}
+                    </p>
+                    <h2>{o.address.name}</h2>
+                    <p className="shop-note">
+                      {o.paymentStatus.replaceAll("_", " ")} / {o.fulfillment} ·{" "}
+                      {money(o.total)}
+                    </p>
+                  </div>
+                  <a className="shop-link" href={`#/order/${o.id}`}>
+                    Open order ↗
+                  </a>
+                </div>
+                {o.items.map((i) => (
+                  <div className="shop-packing-item" key={i.id}>
+                    <Photo product={i} />
+                    <div>
+                      <p>
+                        {i.name} × {i.quantity}
+                      </p>
+                      <p className="shop-note">
+                        {i.reference} · {i.size} · {i.shipsAs}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                <p className="shop-note">
+                  {o.address.address}, {o.address.city}, {o.address.state}{" "}
+                  {o.address.pin}
+                  <br />
+                  {o.address.mobile} · {o.address.email}
+                </p>
+                {o.paymentStatus === "paid" &&
+                  o.fulfillment === "unfulfilled" && (
+                    <button
+                      className="shop-secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        run(
+                          () =>
+                            api(`/admin/orders/${o.id}/fulfillment`, {
+                              method: "PUT",
+                              body: { state: "packing" },
+                            }),
+                          "Packing started.",
+                        )
+                      }
+                    >
+                      Start packing
+                    </button>
+                  )}
+                {o.paymentStatus === "paid" && o.fulfillment === "packing" && (
+                  <form
+                    className="shop-dispatch-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      run(
+                        () =>
+                          api(`/admin/orders/${o.id}/fulfillment`, {
+                            method: "PUT",
+                            body: {
+                              state: "shipped",
+                              tracking: tracking[o.id],
+                            },
+                          }),
+                        "Order dispatched. Tracking email queued.",
+                      );
+                    }}
+                  >
+                    <label>
+                      Courier
+                      <input
+                        required
+                        value={tracking[o.id]?.courier || ""}
+                        onChange={(e) =>
+                          setTracking({
+                            ...tracking,
+                            [o.id]: {
+                              ...tracking[o.id],
+                              courier: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Tracking number
+                      <input
+                        required
+                        value={tracking[o.id]?.number || ""}
+                        onChange={(e) =>
+                          setTracking({
+                            ...tracking,
+                            [o.id]: {
+                              ...tracking[o.id],
+                              number: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                    <button className="shop-primary" disabled={busy}>
+                      Mark dispatched
+                    </button>
+                  </form>
+                )}
+                {o.paymentStatus === "paid" && o.fulfillment === "shipped" && (
+                  <button
+                    className="shop-secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      run(
+                        () =>
+                          api(`/admin/orders/${o.id}/fulfillment`, {
+                            method: "PUT",
+                            body: { state: "delivered" },
+                          }),
+                        "Marked delivered.",
+                      )
+                    }
+                  >
+                    Mark delivered
+                  </button>
+                )}
+                {["paid", "refund_required", "refund_pending"].includes(
+                  o.paymentStatus,
+                ) &&
+                  (refundId === o.id ? (
+                    <div className="shop-refund">
+                      <p>
+                        Issue a full {money(o.total)} refund? This cancels
+                        fulfilment. Stock will require manual inspection and
+                        adjustment.
+                      </p>
+                      <div className="shop-actions">
+                        <button
+                          disabled={busy}
+                          className="shop-primary"
+                          onClick={() =>
+                            run(async () => {
+                              await api(`/admin/orders/${o.id}/refund`, {
+                                method: "POST",
+                                body: { confirm: "REFUND" },
+                              });
+                              setRefundId(null);
+                            }, "Refund request recorded.")
+                          }
+                        >
+                          Confirm full refund
+                        </button>
+                        <button
+                          className="shop-secondary"
+                          onClick={() => setRefundId(null)}
+                        >
+                          Keep order
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      className="shop-link"
+                      onClick={() => setRefundId(o.id)}
+                    >
+                      Cancel & refund order
+                    </button>
+                  ))}
+              </article>
+            ))}
+          </>
+        )}
+        {tab === "community" && <CommunityInbox />}
+        {tab === "delivery" && (
+          <SettingsEditor
+            settings={settings}
+            setSettings={setSettings}
+            busy={busy}
+            health={health}
+            onSave={(e) => {
+              e.preventDefault();
+              run(
+                () => api("/admin/settings", { method: "PUT", body: settings }),
+                "Delivery and policy settings saved.",
+              );
+            }}
+          />
+        )}
+      </section>
+    </div>
+  );
+}
+function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
+  const { photos, api, refresh, config } = useCommerce();
+  const [uploading, setUploading] = useState(false),
+    [uploadError, setUploadError] = useState("");
+  const upload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError("");
+    try {
+      if (file.size > 10 * 1024 * 1024)
+        throw new Error("Choose a photo smaller than 10 MB.");
+      const photo = await api("/admin/photos", {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        rawBody: file,
+      });
+      await refresh();
+      setValue({ ...p, photoId: photo.id });
+    } catch (e) {
+      setUploadError(e.message);
+    } finally {
+      setUploading(false);
+      event.target.value = "";
+    }
+  };
+  const field = (key, value) => setValue({ ...p, [key]: value });
+  return (
+    <form className="shop-product-editor" onSubmit={onSave}>
+      <Photo product={p} />
+      <div>
+        <label>
+          Nursery photograph
+          <select
+            value={p.photoId}
+            onChange={(e) => field("photoId", e.target.value)}
+          >
+            {photos.map((photo) => (
+              <option key={photo.id} value={photo.id}>
+                {photo.reference} · {photo.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Upload nursery photo to Tigris
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={uploading || !config.storageReady}
+            onChange={upload}
+          />
+        </label>
+        {!config.storageReady && (
+          <p className="shop-note">
+            Photo uploads will open after Tigris is configured.
+          </p>
+        )}
+        {uploading && (
+          <p role="status">Uploading and preparing responsive photos…</p>
+        )}
+        {uploadError && (
+          <p className="shop-error" role="alert">
+            {uploadError}
+          </p>
+        )}
+        <label>
+          Display name
+          <input
+            required
+            maxLength={200}
+            value={p.name}
+            onChange={(e) => field("name", e.target.value)}
+          />
+        </label>
+        <label>
+          Description
+          <textarea
+            maxLength={2000}
+            value={p.description}
+            onChange={(e) => field("description", e.target.value)}
+          />
+        </label>
+        <label>
+          Listing type
+          <select
+            value={p.type}
+            onChange={(e) =>
+              setValue({
+                ...p,
+                type: e.target.value,
+                stock:
+                  e.target.value === "exact" ? Math.min(1, p.stock) : p.stock,
+              })
+            }
+          >
+            <option value="enquiry">Enquiry only</option>
+            <option value="exact">Exact plant pictured</option>
+            <option value="batch">Batch with representative photograph</option>
+          </select>
+        </label>
+        <div className="shop-form-grid">
+          <label>
+            Price including applicable tax (₹)
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              max={1000000}
+              required
+              value={p.price / 100}
+              onChange={(e) =>
+                field("price", Math.round(Number(e.target.value) * 100))
+              }
+            />
+          </label>
+          <label>
+            Discount (%)
+            <input
+              type="number"
+              min={0}
+              max={90}
+              required
+              value={p.discount}
+              onChange={(e) => field("discount", Number(e.target.value))}
+            />
+          </label>
+          <label>
+            Available stock
+            <input
+              type="number"
+              min={0}
+              max={p.type === "exact" ? 1 : 10000}
+              required
+              value={p.stock}
+              onChange={(e) => field("stock", Number(e.target.value))}
+            />
+          </label>
+          <label>
+            Measured size
+            <input
+              maxLength={200}
+              required={p.type !== "enquiry"}
+              value={p.size}
+              onChange={(e) => field("size", e.target.value)}
+            />
+          </label>
+          <label className="shop-span-two">
+            Ships as (pot, bare root, etc.)
+            <input
+              maxLength={200}
+              required={p.type !== "enquiry"}
+              value={p.shipsAs}
+              onChange={(e) => field("shipsAs", e.target.value)}
+            />
+          </label>
+        </div>
+        <label className="shop-check">
+          <input
+            type="checkbox"
+            checked={p.published}
+            onChange={(e) => field("published", e.target.checked)}
+          />{" "}
+          Published in the shop
+        </label>
+        <p className="shop-note">
+          Stock here means units still available, excluding active checkout
+          reservations. Sale price: {money(price(p))}.
+        </p>
+        <div className="shop-actions">
+          <button className="shop-primary" disabled={busy || uploading}>
+            Save listing ↗
+          </button>
+          <button type="button" className="shop-secondary" onClick={onCancel}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+function SettingsEditor({ settings: s, setSettings, busy, onSave, health }) {
+  return (
+    <form className="shop-settings" onSubmit={onSave}>
+      <label className="shop-check">
+        <input
+          type="checkbox"
+          checked={s.checkoutEnabled}
+          onChange={(e) =>
+            setSettings({ ...s, checkoutEnabled: e.target.checked })
+          }
+        />{" "}
+        Accept online orders
+      </label>
+      <p className="shop-note">
+        Payments also require configured PhonePe or Cashfree credentials. All
+        delivery and policy details must be complete before checkout opens.
+      </p>
+      <label>
+        Dispatch estimate
+        <input
+          maxLength={300}
+          value={s.dispatch}
+          onChange={(e) => setSettings({ ...s, dispatch: e.target.value })}
+        />
+      </label>
+      <h2>Shipping zones</h2>
+      {s.zones.map((z, i) => (
+        <div className="shop-zone" key={i}>
+          <label>
+            Zone name
+            <input
+              required
+              value={z.name}
+              onChange={(e) =>
+                setSettings({
+                  ...s,
+                  zones: s.zones.map((x, j) =>
+                    j === i ? { ...x, name: e.target.value } : x,
+                  ),
+                })
+              }
+            />
+          </label>
+          <label>
+            PIN prefixes (comma separated)
+            <input
+              required
+              value={z.prefixes.join(",")}
+              onChange={(e) =>
+                setSettings({
+                  ...s,
+                  zones: s.zones.map((x, j) =>
+                    j === i
+                      ? {
+                          ...x,
+                          prefixes: e.target.value
+                            .split(",")
+                            .map((p) => p.trim()),
+                        }
+                      : x,
+                  ),
+                })
+              }
+            />
+          </label>
+          <label>
+            Shipping (₹)
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              required
+              value={z.fee / 100}
+              onChange={(e) =>
+                setSettings({
+                  ...s,
+                  zones: s.zones.map((x, j) =>
+                    j === i
+                      ? { ...x, fee: Math.round(Number(e.target.value) * 100) }
+                      : x,
+                  ),
+                })
+              }
+            />
+          </label>
+          <button
+            className="shop-link"
+            type="button"
+            onClick={() =>
+              setSettings({ ...s, zones: s.zones.filter((_, j) => j !== i) })
+            }
+          >
+            Remove zone
+          </button>
+        </div>
+      ))}
+      <button
+        className="shop-secondary"
+        type="button"
+        onClick={() =>
+          setSettings({
+            ...s,
+            zones: [...s.zones, { name: "", prefixes: [], fee: 0 }],
+          })
+        }
+      >
+        Add shipping zone +
+      </button>
+      <p className="shop-note">
+        Use a complete six-digit PIN for a single locality or a prefix for a
+        wider area. The most specific matching prefix wins.
+      </p>
+      {Object.entries({
+        shipping: "Shipping policy",
+        returns: "Cancellations, refunds & arrival damage",
+        privacy: "Privacy policy",
+        terms: "Terms of sale",
+      }).map(([key, label]) => (
+        <label key={key}>
+          {label}
+          <textarea
+            rows={5}
+            value={s.policies[key]}
+            onChange={(e) =>
+              setSettings({
+                ...s,
+                policies: { ...s.policies, [key]: e.target.value },
+              })
+            }
+          />
+        </label>
+      ))}
+      {health && (
+        <div className="shop-health">
+          <p>
+            Customer accounts:{" "}
+            {health.accounts ? "configured" : "setup required"}
+          </p>
+          <p>Payments: {health.payments ? "configured" : "setup required"}</p>
+          <p>
+            Order emails: {health.email ? "configured" : "SMTP setup required"}
+          </p>
+          <p>Unsent order emails: {health.pendingEmails}</p>
+        </div>
+      )}
+      <button className="shop-primary" disabled={busy}>
+        Save delivery & policies ↗
+      </button>
+    </form>
+  );
+}
+function Policy({ id }) {
+  const { config } = useCommerce(),
+    title = {
+      shipping: "Shipping",
+      returns: "Cancellations, refunds & arrival damage",
+      privacy: "Privacy",
+      terms: "Terms of sale",
+    }[id];
+  return (
+    <section className="shop-page shop-policy">
+      <Intro eyebrow="Adenium Heaven" title={title || "Policy"} />
+      <p>
+        {config.settings.policies[id] ||
+          "This policy is being prepared. Please contact the nursery for details before purchasing."}
+      </p>
+      <a className="shop-link" href="#/shop">
+        Return to collection →
+      </a>
+    </section>
+  );
+}
+export default function Shop({ route }) {
+  const { loading, error, config, refresh } = useCommerce(),
+    [page, rawId] = route.replace(/^#\//, "").split("/"),
+    id = rawId?.split("?")[0];
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = `${{ shop: "The collection", cart: "Your bag", checkout: "Checkout", account: "My account", admin: "Nursery desk", plant: "Plant details", order: "Your order", policy: "Information", feedback: "Feedback & questions" }[page] || "Shop"} · Adenium Heaven`;
+  }, [route, page]);
+  return (
+    <div className="shop-shell">
+      <div className="shop-topline">
+        {config?.preview
+          ? "LOCAL PREVIEW · Sample prices, stock & orders · No real payments"
+          : "Grown with patience. Shipped with care."}
+      </div>
+      {loading && !config ? (
+        <div className="shop-page">Loading the nursery…</div>
+      ) : error && !config ? (
+        <div className="shop-page">
+          <ErrorMessage error={error} />
+          <button className="shop-secondary" onClick={refresh}>
+            Try again
+          </button>
+          <p className="shop-note">
+            The nursery is available for enquiries while the shop is being
+            configured.
+          </p>
+          <a href="#collection" className="shop-link">
+            Back to nursery photographs →
+          </a>
+        </div>
+      ) : (
+        <>
+          {page === "shop" ? (
+            <Catalog />
+          ) : page === "plant" ? (
+            <Product id={id} key={id} />
+          ) : page === "cart" ? (
+            <Cart />
+          ) : page === "checkout" ? (
+            <Checkout />
+          ) : page === "account" ? (
+            <Account />
+          ) : page === "admin" ? (
+            <Admin />
+          ) : page === "order" ? (
+            <Order id={id} />
+          ) : page === "feedback" ? (
+            <section className="shop-page">
+              <Intro
+                eyebrow="Let’s keep growing"
+                title="Talk to the nursery."
+              />
+              <Community />
+            </section>
+          ) : page === "policy" ? (
+            <Policy id={id} />
+          ) : (
+            <Empty title="Page not found." />
+          )}
+        </>
+      )}
+      <footer className="shop-footer">
+        <span>Adenium Heaven · Tumsar, Maharashtra</span>
+        <div>
+          <a href="#/feedback">Feedback & questions</a>
+          <a href="#/policy/shipping">Shipping</a>
+          <a href="#/policy/returns">Returns</a>
+          <a href="#/policy/privacy">Privacy</a>
+          <a href="#/policy/terms">Terms</a>
+          <a href="#/admin">Nursery desk ↗</a>
+        </div>
+      </footer>
+    </div>
+  );
+}

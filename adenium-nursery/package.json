@@ -3,24 +3,44 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "dev": "vite",
-    "start": "vite",
+    "start": "node --env-file-if-exists=.env server/app.js",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "server": "node --env-file-if-exists=.env server/app.js",
+    "server:preview": "node --env-file-if-exists=.env server/app.js --preview",
+    "test": "node --test server/*.test.js",
+    "check:setup": "node --env-file-if-exists=.env server/check-config.js",
+    "db:setup": "node --env-file-if-exists=.env server/setup.js",
+    "admin:create": "node --env-file-if-exists=.env server/admin-user.js",
+    "auth:secret": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64'))\"",
+    "storage:migrate": "node --env-file-if-exists=.env server/migrate-photos.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "@studio-freight/lenis": "^1.0.42",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.3",
     "framer-motion": "^12.40.0",
     "gsap": "^3.15.0",
-    "jimp": "^1.6.1",
+    "helmet": "^8.3.0",
     "lenis": "^1.3.23",
     "lucide-react": "^1.17.0",
+    "nodemailer": "^10.3.1",
+    "otpauth": "^9.6.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -29,6 +49,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "jimp": "^1.6.1",
+    "prettier": "^3.9.10",
     "vite": "^8.0.12"
   }
 }

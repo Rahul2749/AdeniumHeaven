@@ -46,8 +46,8 @@ export default function Footer() {
           <nav className="footer-nav" aria-label="Footer navigation">
             <div className="footer-col">
               <div className="footer-col-title">Shop</div>
-              {['All Adeniums', 'Rare Varieties', 'Ceramic Sets', 'Starter Packs', 'Gift Cards'].map(l => (
-                <a key={l} href="#" className="footer-link">{l}</a>
+              {[['All plants', '#/shop'], ['My bag', '#/cart'], ['My account', '#/account'], ['Nursery desk', '#/admin']].map(([l, href]) => (
+                <a key={l} href={href} className="footer-link">{l}</a>
               ))}
             </div>
             <div className="footer-col">
@@ -70,11 +70,13 @@ export default function Footer() {
             © 2026 Adenium Heaven. All rights reserved.
           </div>
           <div className="footer-legal">
-            <a href="#">Privacy Policy</a>
+            <a href="#/feedback">Feedback & questions</a>
             <span>·</span>
-            <a href="#">Terms of Service</a>
+            <a href="#/policy/privacy">Privacy Policy</a>
             <span>·</span>
-            <a href="#">Shipping Policy</a>
+            <a href="#/policy/terms">Terms of Service</a>
+            <span>·</span>
+            <a href="#/policy/shipping">Shipping Policy</a>
           </div>
           <div className="footer-made">
             Crafted with ✦ in Tumsar

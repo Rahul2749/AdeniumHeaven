@@ -17,19 +17,25 @@
 .reveal-left {
   opacity: 0;
   transform: translateX(-60px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
 }
 
 .reveal-right {
   opacity: 0;
   transform: translateX(60px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
 }
 
 .reveal-up {
   opacity: 0;
   transform: translateY(40px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
 }
 
 .reveal-left.in-view,
@@ -67,7 +73,7 @@
 }
 
 .main-plant {
-  background: linear-gradient(135deg, #1A2010, #2A1510);
+  background: linear-gradient(135deg, #1a2010, #2a1510);
   border-radius: 12px;
 }
 
@@ -97,19 +103,19 @@
 .pot.p1 {
   width: 30px;
   height: 50px;
-  background: linear-gradient(to bottom, #C4A484, #8B6914);
+  background: linear-gradient(to bottom, #c4a484, #8b6914);
 }
 
 .pot.p2 {
   width: 36px;
   height: 60px;
-  background: linear-gradient(to bottom, #1A457B, #0D2B4E);
+  background: linear-gradient(to bottom, #1a457b, #0d2b4e);
 }
 
 .pot.p3 {
   width: 28px;
   height: 44px;
-  background: linear-gradient(to bottom, #5E7153, #3D5A2E);
+  background: linear-gradient(to bottom, #5e7153, #3d5a2e);
 }
 
 .img-label {
@@ -118,12 +124,12 @@
   left: 0;
   right: 0;
   padding: 0.8rem 1rem;
-  background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
   font-family: var(--font-body);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .about-badge-float {
@@ -141,7 +147,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--deep-ink);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   animation: float 3s ease-in-out infinite;
 }
 
@@ -150,8 +156,13 @@
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 /* Right side */
@@ -220,83 +231,52 @@
   line-height: 1.5;
 }
 
-/* An open botanical ledger, with the figures as the focal point. */
+/* Compact nursery figures sit alongside the About copy. */
 .about-stats {
-  max-width: 1280px;
-  margin: 4.5rem auto 0;
-  padding-top: 1.4rem;
-  border-top: 1px solid #c9cebf;
-  scroll-margin-top: 110px;
+  margin: 1.5rem 0 0;
+  padding: 16px 0;
+  border-top: 1px solid #dce0d4;
+  border-bottom: 1px solid #dce0d4;
+  scroll-margin-top: 100px;
 }
-
-.about-stats-eyebrow {
-  margin-bottom: 1.8rem;
-  color: #65715c;
-  font-family: var(--font-body);
-  font-size: 0.65rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  line-height: 1.6;
-  text-transform: uppercase;
-}
-
 .about-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-bottom: 2.3rem;
-  border-bottom: 1px solid #c9cebf;
+  gap: 12px;
 }
-
 .about-stat {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   min-width: 0;
-  padding: 0 2rem;
-  border-left: 1px solid #dce0d4;
 }
-
-.about-stat:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
 .about-stat-num {
   order: -1;
   display: flex;
   align-items: baseline;
-  gap: 0.12em;
-  margin: 0 0 0.65rem;
+  gap: 2px;
+  margin: 0 0 5px;
   color: #344a31;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(2.7rem, 5.2vw, 4.6rem);
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
   font-weight: 400;
-  letter-spacing: -0.055em;
-  line-height: 1;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
-
 .about-stat-mark {
-  align-self: flex-start;
-  padding-top: 0.2em;
-  color: #819073;
-  font-size: 0.48em;
-  font-weight: 400;
+  color: #657650;
+  font-size: 0.65em;
   letter-spacing: 0;
 }
-
 .about-stat-mark--star {
-  padding-top: 0.45em;
-  color: #a28b51;
-  font-size: 0.3em;
+  color: #95782f;
+  font-size: 0.55em;
 }
-
 .about-stat-label {
+  color: #596451;
   font-family: var(--font-body);
   font-size: 0.75rem;
-  line-height: 1.5;
-  color: #596451;
+  line-height: 1.4;
 }
-
 @media (max-width: 960px) {
   .about {
     padding: 5rem 1.5rem;
@@ -306,47 +286,15 @@
     grid-template-columns: 1fr;
     gap: 3rem;
   }
-
-  .about-stat {
-    padding-right: 1rem;
-    padding-left: 1rem;
-  }
 }
-
 @media (max-width: 560px) {
-  .about-stats {
-    margin-top: 3rem;
-  }
-
-  .about-stats-eyebrow {
-    font-size: 0.6rem;
-    margin-bottom: 1.5rem;
-  }
-
   .about-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 1.8rem;
-    padding-bottom: 1.8rem;
+    gap: 14px 18px;
   }
-
-  .about-stat {
-    padding-right: 0;
+  .about-stats {
+    padding: 14px 0;
   }
-
-  .about-stat:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .about-stat:nth-child(n + 3) {
-    padding-top: 1.5rem;
-    border-top: 1px solid #dce0d4;
-  }
-
-  .about-stat-num {
-    font-size: clamp(2.6rem, 10vw, 3.5rem);
-  }
-
   .about-badge-float {
     font-size: 0.62rem;
     padding: 0.5rem 1rem;
@@ -360,10 +308,26 @@
 }
 
 /* Original nursery photographs retain their complete subject and natural background. */
-.about .main-plant { background: #e8e7df; }
-.about .ceramic-pots { background: #e8e7df; }
-.about .img-label { color: #fff; font-size: 10px; letter-spacing: .06em; padding-top: 2rem; }
-.about .about-badge-float { animation: none; border: 1px solid #e2e5d8; }
+.about .main-plant {
+  background: #e8e7df;
+}
+.about .ceramic-pots {
+  background: #e8e7df;
+}
+.about .img-label {
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding-top: 2rem;
+}
+.about .about-badge-float {
+  animation: none;
+  border: 1px solid #e2e5d8;
+}
 @media (max-width: 560px) {
-  .about .img-label { font-size: 8px; padding-right: .45rem; padding-left: .45rem; }
+  .about .img-label {
+    font-size: 8px;
+    padding-right: 0.45rem;
+    padding-left: 0.45rem;
+  }
 }

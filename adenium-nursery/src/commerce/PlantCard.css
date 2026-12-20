@@ -1,0 +1,128 @@
+.nursery-product-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dfe2d7;
+  border-radius: 12px;
+  background: #fffef9;
+  color: #293524;
+  font-family: var(--font-body);
+}
+.nursery-product-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #e9eddf;
+}
+.nursery-product-photo .nursery-photo {
+  width: 100%;
+  height: 100%;
+}
+.nursery-product-photo--whole {
+  padding: 5px;
+}
+.nursery-product-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #f8f6ef;
+  color: #35432c;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.nursery-product-info {
+  padding: 12px;
+}
+.nursery-product-type {
+  margin: 0 0 5px;
+  color: #63705a;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.nursery-product-card h3 {
+  min-height: 2.7em;
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.nursery-product-card h3 a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.nursery-product-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 7px;
+}
+.nursery-product-price {
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.nursery-product-price > span {
+  display: block;
+}
+.nursery-product-price del,
+.nursery-product-price small {
+  display: block;
+  color: #63705a;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.nursery-product-enquiry {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.nursery-product-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e9eddf;
+  color: #3b512f;
+  cursor: pointer;
+}
+.nursery-product-add:hover:not(:disabled) {
+  background: #dbe4cc;
+}
+.nursery-product-add:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.nursery-product-card :is(a, button):focus-visible {
+  outline: 2px solid #3b512f;
+  outline-offset: -3px;
+}
+.nursery-grid-status {
+  min-height: 1.5em;
+  margin: 12px 0;
+  color: #536247;
+  font-size: 0.8125rem;
+}
+@media (max-width: 700px) {
+  .nursery-product-info {
+    padding: 10px;
+  }
+  .nursery-product-card h3 {
+    font-size: 0.875rem;
+  }
+  .nursery-product-price {
+    font-size: 0.875rem;
+  }
+}
