@@ -21,7 +21,7 @@
 }
 .community-layout {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 40px;
   align-items: start;
 }
@@ -39,7 +39,7 @@
   padding: 8px 0;
   font-size: 13px;
 }
-.community-tabs button[aria-pressed='true'] {
+.community-tabs button[aria-pressed="true"] {
   color: var(--shop-ink);
   border-bottom: 1px solid currentColor;
 }
@@ -93,10 +93,20 @@
   margin-bottom: 18px;
 }
 .community-form-panel form,
+.community-fields,
 .community-inbox-item form {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+.community-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.shop-shell .community-fields > label + label {
+  margin-top: 0;
 }
 .shop-shell .community form > label + label {
   margin-top: 0;
@@ -165,6 +175,26 @@
 .community-inbox-item form {
   max-width: 740px;
 }
+.shop-admin-content .community-inbox > .shop-note {
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.shop-admin-content .community-inbox-item {
+  padding: 18px 0;
+}
+.shop-admin-content .community-inbox-tools {
+  margin: 16px 0;
+  gap: 12px;
+}
+.shop-admin-content .community-inbox-tools label {
+  min-width: 0;
+  flex: 1;
+  max-width: 240px;
+}
+.community-inbox-tools + p[role="status"]:empty {
+  margin: 0;
+}
 @media (max-width: 700px) {
   .community {
     padding-top: 28px;
@@ -183,5 +213,19 @@
   }
   .community-form-panel .shop-primary {
     width: 100%;
+  }
+  .shop-admin-content .community-inbox-tools {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+  .shop-admin-content .community-inbox-tools > button {
+    padding-inline: 12px;
+  }
+  .community-inbox-item .shop-actions {
+    gap: 10px;
+    margin: 16px 0 0;
+  }
+  .community-inbox-item .shop-actions > button {
+    flex: 1;
   }
 }

@@ -110,9 +110,11 @@ export default function Community({ productId, productName }) {
           public: kind === "review" ? true : share,
         },
       });
+      setName("");
       setBody("");
       setRating(0);
       setShare(false);
+      setKind(productId ? "review" : "question");
       setMode("mine");
       setNotice(
         kind === "review"
@@ -249,100 +251,107 @@ export default function Community({ productId, productName }) {
             </>
           ) : (
             <form onSubmit={submit}>
-              <p className="community-meta">Posting as {user.email}</p>
-              <label>
-                Message type
-                <select value={kind} onChange={(e) => setKind(e.target.value)}>
-                  {productId && <option value="review">Product review</option>}
-                  <option value="question">Ask a question</option>
-                  {!productId && (
-                    <option value="feedback">Share feedback</option>
-                  )}
-                </select>
-              </label>
-              <label>
-                {kind === "review" ? "Public display name" : "Display name"}
-                <input
-                  required
-                  minLength={2}
-                  maxLength={60}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="nickname"
-                />
-              </label>
-              {kind === "review" && (
-                <fieldset className="community-stars">
-                  <legend>Your rating</legend>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <label key={n} className={rating >= n ? "selected" : ""}>
-                      <input
-                        type="radio"
-                        name={`rating-${productId}`}
-                        value={n}
-                        checked={rating === n}
-                        onChange={() => setRating(n)}
-                        required
-                      />
-                      <Star
-                        size={23}
-                        fill={rating >= n ? "currentColor" : "none"}
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">
-                        {n} {n === 1 ? "star" : "stars"}
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-              <label>
-                {kind === "review"
-                  ? `Your experience with ${productName}`
-                  : kind === "question"
-                    ? "Your question"
-                    : "Your feedback"}
-                <textarea
-                  rows={4}
-                  required
-                  minLength={10}
-                  maxLength={3000}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder={
-                    kind === "review"
-                      ? "Tell other growers about your plant."
-                      : "How can we help?"
-                  }
-                />
-              </label>
-              {kind === "review" ? (
-                <p className="shop-note">
-                  Your display name, rating and review may be published after
-                  moderation. Your email stays private. Please leave contact or
-                  order details out of your review.
-                </p>
-              ) : (
-                <label className="shop-check">
-                  <input
-                    type="checkbox"
-                    checked={share}
-                    onChange={(e) => setShare(e.target.checked)}
-                  />
-                  <span>
-                    Allow my display name, message and the nursery’s reply to be
-                    shown publicly. Leave unchecked to keep this conversation
-                    private.
-                  </span>
+              <fieldset className="community-fields" disabled={busy}>
+                <p className="community-meta">Posting as {user.email}</p>
+                <label>
+                  Message type
+                  <select
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value)}
+                  >
+                    {productId && (
+                      <option value="review">Product review</option>
+                    )}
+                    <option value="question">Ask a question</option>
+                    {!productId && (
+                      <option value="feedback">Share feedback</option>
+                    )}
+                  </select>
                 </label>
-              )}
-              <button className="shop-primary" disabled={busy || loading}>
-                {busy
-                  ? "Sending…"
-                  : kind === "review"
-                    ? "Submit review"
-                    : "Send message"}
-              </button>
+                <label>
+                  {kind === "review" ? "Public display name" : "Display name"}
+                  <input
+                    required
+                    minLength={2}
+                    maxLength={60}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="nickname"
+                  />
+                </label>
+                {kind === "review" && (
+                  <fieldset className="community-stars">
+                    <legend>Your rating</legend>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <label key={n} className={rating >= n ? "selected" : ""}>
+                        <input
+                          type="radio"
+                          name={`rating-${productId}`}
+                          value={n}
+                          checked={rating === n}
+                          onChange={() => setRating(n)}
+                          required
+                        />
+                        <Star
+                          size={23}
+                          fill={rating >= n ? "currentColor" : "none"}
+                          aria-hidden="true"
+                        />
+                        <span className="sr-only">
+                          {n} {n === 1 ? "star" : "stars"}
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                <label>
+                  {kind === "review"
+                    ? `Your experience with ${productName}`
+                    : kind === "question"
+                      ? "Your question"
+                      : "Your feedback"}
+                  <textarea
+                    rows={4}
+                    required
+                    minLength={10}
+                    maxLength={3000}
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    placeholder={
+                      kind === "review"
+                        ? "Tell other growers about your plant."
+                        : "How can we help?"
+                    }
+                  />
+                </label>
+                {kind === "review" ? (
+                  <p className="shop-note">
+                    Your display name, rating and review may be published after
+                    moderation. Your email stays private. Please leave contact
+                    or order details out of your review.
+                  </p>
+                ) : (
+                  <label className="shop-check">
+                    <input
+                      type="checkbox"
+                      checked={share}
+                      onChange={(e) => setShare(e.target.checked)}
+                    />
+                    <span>
+                      Allow my display name, message and the nursery’s reply to
+                      be shown publicly. Leave unchecked to keep this
+                      conversation private.
+                    </span>
+                  </label>
+                )}
+                <button className="shop-primary" disabled={busy || loading}>
+                  {busy
+                    ? "Sending…"
+                    : kind === "review"
+                      ? "Submit review"
+                      : "Send message"}
+                </button>
+              </fieldset>
             </form>
           )}
           {error && (

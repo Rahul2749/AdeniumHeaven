@@ -1,0 +1,162 @@
+.shop-editor-photo {
+  min-width: 0;
+  align-self: start;
+}
+.shop-editor-photo > .nursery-photo {
+  width: 100%;
+  height: 300px;
+  object-fit: contain;
+  background: var(--shop-panel);
+}
+.shop-editor-photo > .shop-secondary {
+  width: 100%;
+  margin-top: 12px;
+}
+.shop-editor-fields {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.shop-editor-fields > label {
+  margin-bottom: 14px;
+}
+.shop-editor-fields .shop-form-grid {
+  gap: 14px;
+  margin: 20px 0;
+}
+.shop-editor-fields .shop-actions {
+  margin-bottom: 0;
+  gap: 10px;
+}
+.shop-editor-fields input[type="file"] {
+  font-size: 12px;
+  padding: 8px;
+}
+.shop-editor-fields input[type="file"]::file-selector-button {
+  font: inherit;
+  min-height: 32px;
+  margin-right: 8px;
+}
+.photo-editor {
+  border: 1px solid var(--shop-line);
+  padding: 16px;
+}
+.photo-editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.photo-editor-heading h3 {
+  font-size: 23px;
+}
+.photo-editor-heading span {
+  font-size: 11px;
+  color: var(--shop-soft);
+}
+.photo-editor-frame {
+  display: flex;
+  justify-content: center;
+  background: #e4e7dc;
+}
+.photo-editor-frame[hidden] {
+  display: none;
+}
+.photo-editor-frame canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 340px;
+  width: auto;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.photo-editor-frame canvas:active {
+  cursor: grabbing;
+}
+.photo-editor-controls {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border: 0;
+  margin: 16px 0;
+  padding: 0;
+}
+.shop-shell .photo-editor-controls > label {
+  position: relative;
+  margin: 0;
+  gap: 4px;
+  padding-top: 2px;
+}
+.photo-editor-controls output {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  color: var(--shop-soft);
+  font-size: 11px;
+}
+.shop-shell .photo-editor-controls input[type="range"] {
+  padding: 0;
+  min-height: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  accent-color: var(--shop-accent);
+  cursor: pointer;
+}
+.photo-editor-rotate,
+.photo-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photo-editor-rotate > button,
+.photo-editor-actions > button {
+  flex: 1;
+  padding: 10px;
+  min-height: 44px;
+  font-size: 12px;
+}
+.photo-editor-controls .shop-note {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .photo-editor {
+    padding: 12px;
+  }
+  .photo-editor-frame canvas {
+    max-height: 240px;
+  }
+  .photo-editor-controls {
+    gap: 10px;
+    margin-block: 12px;
+  }
+  .shop-editor-fields .shop-actions > button {
+    flex: 1;
+  }
+}
+@media (max-width: 1000px) {
+  .shop-editor-photo {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px 12px;
+    align-items: center;
+  }
+  .shop-editor-photo > .nursery-photo {
+    height: 132px;
+  }
+  .shop-editor-photo > .shop-secondary {
+    margin: 0;
+    justify-content: center;
+  }
+  .shop-editor-photo > :is(.photo-editor, .shop-note, .shop-error) {
+    grid-column: 1 / -1;
+  }
+  .shop-editor-photo > .shop-note {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
