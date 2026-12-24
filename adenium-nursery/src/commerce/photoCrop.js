@@ -6,6 +6,39 @@ export const initialCrop = {
   y: 50,
 };
 
+export function cropPanUpdate(start, point, geometry, frame) {
+  // React may apply this update after pointer-up clears the drag ref. Capture
+  // the final coordinates now, before returning the queued state updater.
+  const overflowX = geometry.rotatedWidth * geometry.scale - geometry.width;
+  const overflowY = geometry.rotatedHeight * geometry.scale - geometry.height;
+  const clamp = (value) => Math.min(100, Math.max(0, value));
+  const x =
+    overflowX > 0.1
+      ? clamp(
+          start.x -
+            (((point.x - start.startX) * geometry.width) /
+              frame.width /
+              overflowX) *
+              100,
+        )
+      : null;
+  const y =
+    overflowY > 0.1
+      ? clamp(
+          start.y -
+            (((point.y - start.startY) * geometry.height) /
+              frame.height /
+              overflowY) *
+              100,
+        )
+      : null;
+  return (previous) => ({
+    ...previous,
+    x: x ?? previous.x,
+    y: y ?? previous.y,
+  });
+}
+
 export function cropGeometry(
   width,
   height,

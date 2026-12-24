@@ -1,7 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { productNumbers } from "../src/commerce/productNumbers.js";
-import { cropGeometry, initialCrop } from "../src/commerce/photoCrop.js";
+import {
+  cropGeometry,
+  cropPanUpdate,
+  initialCrop,
+} from "../src/commerce/photoCrop.js";
+
+test("queued photo drag updates survive pointer release and preserve crop bounds", () => {
+  const drag = { current: { startX: 150, startY: 150, x: 50, y: 50 } };
+  const point = { x: 50, y: 70 },
+    frame = { width: 320, height: 320 };
+  const crop = { ...initialCrop, shape: "square", zoom: 2 };
+  const update = cropPanUpdate(
+    drag.current,
+    point,
+    cropGeometry(600, 800, crop, 640, true),
+    frame,
+  );
+  // Pointer-up/lost capture happens before React processes the pending update.
+  drag.current = null;
+  point.x = point.y = 0;
+  frame.width = frame.height = 0;
+  const result = update(crop);
+  assert(Math.abs(result.x - 81.25) < 0.001);
+  assert(Math.abs(result.y - 65) < 0.001);
+  assert.equal(result.zoom, 2);
+
+  const unzoomed = { ...initialCrop, shape: "square" };
+  const move = (x, y) =>
+    cropPanUpdate(
+      { startX: 0, startY: 0, x: 50, y: 50 },
+      { x, y },
+      cropGeometry(600, 800, unzoomed, 640, true),
+      { width: 320, height: 320 },
+    )(unzoomed);
+  assert.equal(move(10000, 10000).x, 50, "a fitted axis must not move");
+  assert.equal(move(10000, 10000).y, 0);
+  assert.equal(move(-10000, -10000).y, 100);
+});
 
 test("product editor saves exact paise, including decimal drafts and boundary values", () => {
   for (const [amount, paise] of [

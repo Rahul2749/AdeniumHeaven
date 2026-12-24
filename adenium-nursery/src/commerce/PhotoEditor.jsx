@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, RotateCw } from "lucide-react";
-import { cropGeometry, drawCrop, initialCrop } from "./photoCrop";
+import {
+  cropGeometry,
+  cropPanUpdate,
+  drawCrop,
+  initialCrop,
+} from "./photoCrop";
 import "./PhotoEditor.css";
 
 export default function PhotoEditor({ source, busy, onApply, onCancel }) {
@@ -83,32 +88,14 @@ export default function PhotoEditor({ source, busy, onApply, onCancel }) {
       640,
       true,
     );
-    const overflowX = g.rotatedWidth * g.scale - g.width;
-    const overflowY = g.rotatedHeight * g.scale - g.height;
-    const clamp = (v) => Math.min(100, Math.max(0, v));
-    setCrop((previous) => ({
-      ...previous,
-      x:
-        overflowX > 0.1
-          ? clamp(
-              drag.current.x -
-                (((event.clientX - drag.current.startX) * g.width) /
-                  rect.width /
-                  overflowX) *
-                  100,
-            )
-          : previous.x,
-      y:
-        overflowY > 0.1
-          ? clamp(
-              drag.current.y -
-                (((event.clientY - drag.current.startY) * g.height) /
-                  rect.height /
-                  overflowY) *
-                  100,
-            )
-          : previous.y,
-    }));
+    setCrop(
+      cropPanUpdate(
+        drag.current,
+        { x: event.clientX, y: event.clientY },
+        g,
+        rect,
+      ),
+    );
   };
   return (
     <section
