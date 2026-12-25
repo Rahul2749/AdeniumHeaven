@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { openStore, validateSettings } from "./store.js";
+import { openStore, validateAddress, validateSettings } from "./store.js";
 import { createApp } from "./app.js";
 const plant = "arabicum-broad-caudex",
   bloom = "crimson-rose-double";
@@ -561,4 +561,57 @@ test("stale refund events never regress a processed refund", async (t) => {
   });
   assert.equal((await s.order(o.id)).payment_status, "refunded");
   assert.equal((await s.product(plant)).stock, 0);
+});
+
+test("all seven checkout details reject missing and whitespace-only values", () => {
+  for (const field of Object.keys(address)) {
+    for (const value of [undefined, "", "   "]) {
+      assert.throws(
+        () => validateAddress({ ...address, [field]: value }),
+        /Enter/,
+      );
+    }
+  }
+});
+
+test("Cashfree setup rejection restores the last plant once, ambiguous errors retain a recoverable hold", async (t) => {
+  const store = await setup(t);
+  let status = 400;
+  const app = await createApp({
+    store,
+    cashfreeCheckoutEnabled: true,
+    providers: {
+      cashfree: {
+        create: async () => {
+          throw Object.assign(new Error("setup failed"), {
+            upstreamStatus: status,
+          });
+        },
+      },
+    },
+  });
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const post = async (path, body) =>
+    fetch(`http://127.0.0.1:${server.address().port}/api/${path}`, {
+      method: "POST",
+      headers: {
+        Origin: "http://127.0.0.1:5173",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+  const first = await attempt(store);
+  assert.equal((await post("checkout", first)).status, 422);
+  const ended = await (await post("checkout/recover", first)).json();
+  assert.equal(ended.paymentStatus, "expired");
+  await store.rejectPaymentSetup(ended.id);
+  assert.equal((await store.product(plant)).stock, 1);
+  status = 503;
+  const second = await attempt(store);
+  assert.equal((await post("checkout", second)).status, 500);
+  const pending = await (await post("checkout/recover", second)).json();
+  assert.equal(pending.paymentStatus, "pending");
+  assert.equal((await store.product(plant)).stock, 0);
 });

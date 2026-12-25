@@ -114,7 +114,7 @@ function Product({ id }) {
               <p className="shop-stock">
                 {p.stock > 0
                   ? `${p.stock} available${p.discount ? ` · ${p.discount}% off` : ""}`
-                  : "Sold out"}
+                  : "Out of stock"}
               </p>
             </div>
           )}
@@ -141,7 +141,7 @@ function Product({ id }) {
                 }}
               >
                 {!p.stock
-                  ? "Sold out"
+                  ? "Out of stock"
                   : quantity >= Math.min(p.stock, 100)
                     ? "Already in your bag"
                     : "Add to bag"}{" "}
@@ -292,10 +292,11 @@ function Summary({ quote, children }) {
   );
 }
 function PendingOrderNotice() {
-  const { api } = useCommerce();
+  const { api, refresh } = useCommerce();
   const [pending, setPending] = useState(null);
   useEffect(() => {
     let active = true;
+    let timer;
     let attempt;
     try {
       attempt = JSON.parse(
@@ -314,19 +315,35 @@ function PendingOrderNotice() {
           attempt.fingerprint,
         );
         localStorage.setItem("adenium-last-order", order.id);
-        if (order.paymentStatus === "pending") setPending(order);
-        else sessionStorage.removeItem("adenium-checkout");
+        if (order.paymentStatus === "pending") {
+          setPending(order);
+          timer = setTimeout(
+            () => {
+              if (active) {
+                setPending(null);
+                refresh();
+              }
+            },
+            Math.max(1000, Math.min(15 * 60000, order.expires - Date.now())) +
+              500,
+          );
+        } else if (order.paymentStatus === "expired") {
+          sessionStorage.removeItem("adenium-checkout");
+          refresh();
+        } else setPending(order);
       })
       .catch(() => {});
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [api]);
+  }, [api, refresh]);
   return pending ? (
     <div className="shop-pending-notice">
       <p>
-        You have a saved checkout. Check its payment status before placing
-        another order.
+        {pending.paymentStatus === "pending"
+          ? `Your plants are reserved until ${new Date(pending.expires).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}. Continue this order to retry payment.`
+          : "Check your saved order before placing another order."}
       </p>
       <a className="shop-link" href={`#/order/${pending.id}`}>
         Continue saved order →
@@ -460,6 +477,7 @@ function DeliveryForm({ value, onChange, children }) {
                 pin: "PIN code",
               }[key]
             }
+            <span aria-hidden="true"> *</span>
             <input
               name={key}
               type={key === "email" ? "email" : "text"}
@@ -484,7 +502,9 @@ function DeliveryForm({ value, onChange, children }) {
                   ? "[6-9][0-9]{9}"
                   : key === "pin"
                     ? "[1-9][0-9]{5}"
-                    : undefined
+                    : key === "email"
+                      ? String.raw`[^\s@]+@[^\s@]+\.[^\s@]+`
+                      : String.raw`.*\S.*`
               }
               value={value[key]}
               onChange={(e) => onChange({ ...value, [key]: e.target.value })}
@@ -497,11 +517,12 @@ function DeliveryForm({ value, onChange, children }) {
   );
 }
 function Checkout() {
-  const { api, bag, user, config } = useCommerce(),
+  const { api, bag, user, config, refresh } = useCommerce(),
     [address, setAddress] = useState({
       ...blankAddress,
       email: user?.email || "",
     }),
+    [recoveryKey, setRecoveryKey] = useState(0),
     [quote, setQuote] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -523,7 +544,15 @@ function Checkout() {
     if (user)
       api("/address")
         .then((a) => {
-          if (a) setAddress(a);
+          if (a)
+            setAddress((draft) =>
+              Object.fromEntries(
+                Object.keys(blankAddress).map((key) => [
+                  key,
+                  draft[key] || a[key] || "",
+                ]),
+              ),
+            );
         })
         .catch(() => {});
   }, [user, api]);
@@ -533,6 +562,7 @@ function Checkout() {
     setBusy(true);
     setError("");
     try {
+      if (await resumeCheckout()) return;
       setQuote(
         await api("/quote", {
           method: "POST",
@@ -541,41 +571,39 @@ function Checkout() {
       );
     } catch (e) {
       setError(e.message);
+      setRecoveryKey((key) => key + 1);
+      await refresh();
     } finally {
       setBusy(false);
     }
   };
+  const resumeCheckout = async () => {
+    let saved;
+    try {
+      saved = JSON.parse(sessionStorage.getItem("adenium-checkout") || "null");
+    } catch {
+      sessionStorage.removeItem("adenium-checkout");
+    }
+    if (!saved) return false;
+    const order = await api("/checkout/recover", {
+      method: "POST",
+      body: saved,
+    });
+    if (!order || order.paymentStatus === "expired") {
+      sessionStorage.removeItem("adenium-checkout");
+      return false;
+    }
+    sessionStorage.setItem(`adenium-order:${order.id}`, saved.token);
+    sessionStorage.setItem(`adenium-cart-for:${order.id}`, saved.fingerprint);
+    navigate(`order/${order.id}`);
+    return true;
+  };
   const pay = async () => {
-    if (!providerAvailable) return;
+    if (!providerAvailable || busy || !accepted) return;
     setBusy(true);
     setError("");
     try {
-      let recovering;
-      try {
-        recovering = JSON.parse(
-          sessionStorage.getItem("adenium-checkout") || "null",
-        );
-      } catch {
-        /* Discard an invalid saved checkout. */
-      }
-      if (recovering) {
-        const recovered = await api("/checkout/recover", {
-          method: "POST",
-          body: recovering,
-        });
-        if (recovered) {
-          sessionStorage.setItem(
-            `adenium-order:${recovered.id}`,
-            recovering.token,
-          );
-          navigate(`order/${recovered.id}`);
-          sessionStorage.setItem(
-            `adenium-cart-for:${recovered.id}`,
-            recovering.fingerprint,
-          );
-          return;
-        }
-      }
+      if (await resumeCheckout()) return;
       const fresh = await api("/quote", {
         method: "POST",
         body: { items: bag, pin: address.pin },
@@ -630,6 +658,10 @@ function Checkout() {
       await openPayment(result.checkout);
     } catch (e) {
       setError(e.message);
+      setQuote(null);
+      setAccepted(false);
+      setRecoveryKey((key) => key + 1);
+      await refresh();
     } finally {
       setBusy(false);
     }
@@ -648,6 +680,10 @@ function Checkout() {
         <div>
           {!quote ? (
             <form onSubmit={review}>
+              <PendingOrderNotice key={recoveryKey} />
+              <p className="shop-note">
+                All delivery fields marked * are required.
+              </p>
               <p>
                 {user ? (
                   "Your delivery details."
@@ -709,24 +745,23 @@ function Checkout() {
               </p>
               <fieldset className="shop-payment-options">
                 <legend>Pay securely with</legend>
-                {(config.paymentProviders || []).map((option) => (
-                  <label
-                    key={option.id}
-                    className={`shop-check${option.enabled ? "" : " shop-payment-disabled"}`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment-provider"
-                      disabled={!option.enabled || busy}
-                      checked={provider === option.id}
-                      onChange={() => setProvider(option.id)}
-                    />
-                    <span>
-                      {option.name}
-                      {!option.enabled && <small>Currently unavailable</small>}
-                    </span>
-                  </label>
-                ))}
+                {(config.paymentProviders || [])
+                  .filter((option) => option.enabled)
+                  .map((option) => (
+                    <label
+                      key={option.id}
+                      className={`shop-check${option.enabled ? "" : " shop-payment-disabled"}`}
+                    >
+                      <input
+                        type="radio"
+                        name="payment-provider"
+                        disabled={!option.enabled || busy}
+                        checked={provider === option.id}
+                        onChange={() => setProvider(option.id)}
+                      />
+                      <span>{option.name}</span>
+                    </label>
+                  ))}
               </fieldset>
               <label className="shop-check">
                 <input
@@ -817,6 +852,7 @@ function Order({ id }) {
         body: {},
       });
       setOrder(o);
+      if (["pending", "expired"].includes(o.paymentStatus)) await refresh();
       if (["expired", "refund_pending"].includes(o.paymentStatus))
         sessionStorage.removeItem("adenium-checkout");
       if (["paid", "refund_required", "refunded"].includes(o.paymentStatus)) {
@@ -919,7 +955,7 @@ function Order({ id }) {
                 {config.preview
                   ? "Sample order only. No payment has been collected."
                   : order.paymentStatus === "expired"
-                    ? "Check payment status before starting another order. Any late payment will be reviewed."
+                    ? "This stock hold has ended. Check payment status before starting another order. Any late payment will be reviewed."
                     : "Payment and shipping updates appear here. Keep this private order link or sign in with the order email."}
               </p>
               {order.paymentStatus === "pending" && (

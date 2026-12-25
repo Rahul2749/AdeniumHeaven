@@ -37,9 +37,11 @@ export async function openPayment(checkout) {
         paymentSessionId: checkout.sessionId,
         redirectTarget: '_self',
       })
-    if (result?.error)
-      throw new Error(
-        'Payment could not be completed. Check the saved order before retrying.',
-      )
+    if (result?.error) {
+      const reason = result.error.message || ''
+      if (/whitelist|domain|origin/i.test(reason))
+        throw new Error('Cashfree could not open checkout for this website. Contact the nursery with your saved order number.')
+      throw new Error('Cashfree could not start payment. Continue your saved order to check the status and retry.')
+    }
   } else throw new Error('Choose an available payment provider.')
 }

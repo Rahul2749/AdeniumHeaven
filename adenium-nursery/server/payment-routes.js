@@ -40,6 +40,7 @@ export async function paymentRoutes(
   };
   async function reconcile(o) {
     if (preview) return o;
+    if ((await attempt(o.id))?.state === "rejected") return o;
     const p = await providerFor(o);
     if (["pending", "expired"].includes(o.payment_status)) {
       const paid = await p.payment(o);
@@ -162,15 +163,32 @@ export async function paymentRoutes(
               merchant,
               o.id,
             ]);
-            const data = preview
-              ? {
-                  provider: selected,
-                  preview: true,
-                }
-              : await providers[selected].create(
-                  await store.order(o.id),
-                  merchant,
+            let data;
+            try {
+              data = preview
+                ? {
+                    provider: selected,
+                    preview: true,
+                  }
+                : await providers[selected].create(
+                    await store.order(o.id),
+                    merchant,
+                  );
+            } catch (error) {
+              // Only a definitive create rejection can release a hold immediately.
+              // Timeouts, conflicts and SDK errors can still have a payable session.
+              if (
+                selected === "cashfree" &&
+                [400, 422].includes(error.upstreamStatus)
+              ) {
+                await store.rejectPaymentSetup(o.id);
+                throw new StoreError(
+                  "Cashfree declined payment setup. Your bag is saved and stock has been released. Check your delivery details and try again.",
+                  422,
                 );
+              }
+              throw error;
+            }
             await store.db.exec(
               "UPDATE payment_attempts SET state='ready',checkout=$1 WHERE order_id=$2",
               [JSON.stringify(data), o.id],

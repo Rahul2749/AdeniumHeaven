@@ -17,7 +17,7 @@ const featuredIds = [
   'burgundy-white-splash',
   'peach-blush-double',
 ]
-const photos = [
+const featuredPhotos = [
   ...featuredIds.map((id) => nurseryPhotoById[id]),
   ...nurseryPhotos.filter((photo) => !featuredIds.includes(photo.id)),
 ]
@@ -25,9 +25,15 @@ const photos = [
 gsap.registerPlugin(ScrollTrigger)
 
 export default function Collection() {
-  const { products, photosById } = useCommerce()
+  const { products, photosById, config } = useCommerce()
   const sectionRef = useRef(null)
   const [showAll, setShowAll] = useState(false)
+  const listings = products.map(product => ({ product, photo: photosById[product.photoId] }))
+    .filter(entry => entry.photo)
+  const photos = config ? [
+    ...listings.filter(({ product }) => !nurseryPhotoById[product.id]).reverse(),
+    ...featuredPhotos.flatMap(photo => listings.filter(({ product }) => product.id === photo.id)),
+  ] : featuredPhotos.map(photo => ({ photo }))
   const visiblePhotos = showAll ? photos : photos.slice(0, 9)
 
   useEffect(() => {
@@ -52,7 +58,7 @@ export default function Collection() {
 
   useEffect(() => {
     ScrollTrigger.refresh()
-  }, [showAll])
+  }, [showAll, products])
 
   return (
     <section
@@ -75,11 +81,11 @@ export default function Collection() {
       </div>
 
       <div id="nursery-photo-grid" className="collection-grid">
-        {visiblePhotos.map((photo) => (
+        {visiblePhotos.map(({ photo, product }) => (
           <PlantCard
-            key={photo.id}
-            photo={photosById[photo.id] || photo}
-            product={products.find((p) => p.id === photo.id)}
+            key={product?.id || photo.id}
+            photo={photo}
+            product={product}
           />
         ))}
       </div>
@@ -90,7 +96,7 @@ export default function Collection() {
           availability.
         </p>
         <p className="collection-photo-count" role="status">
-          Showing {visiblePhotos.length} of {photos.length} nursery photographs
+          Showing {visiblePhotos.length} of {photos.length} plants
         </p>
         {!showAll && (
           <button
@@ -100,7 +106,7 @@ export default function Collection() {
             aria-controls="nursery-photo-grid"
             onClick={() => setShowAll(true)}
           >
-            View all {photos.length} photographs{' '}
+            View all {photos.length} plants{' '}
             <span className="arrow-right" aria-hidden="true">
               →
             </span>

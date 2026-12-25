@@ -33,6 +33,9 @@ export default function PlantCard({ photo, product }) {
           fit={wholePlant ? "contain" : "cover"}
           sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw"
         />
+        {purchasable && !product.stock && (
+          <span className="nursery-unavailable">Out of stock</span>
+        )}
         <span className="nursery-product-badge">
           {product?.type === "exact" ? "Exact plant" : reference}
         </span>
@@ -54,7 +57,7 @@ export default function PlantCard({ photo, product }) {
                 {product.discount > 0 && (
                   <del>{compactMoney(product.price)}</del>
                 )}
-                {!product.stock && <small>Sold out</small>}
+
               </>
             ) : (
               <span className="nursery-product-enquiry">Ask for price</span>

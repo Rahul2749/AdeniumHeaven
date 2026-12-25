@@ -298,6 +298,20 @@ export async function openStore(
       await writeProduct(p);
     }
   }
+  async function rejectPaymentSetup(id) {
+    return transaction(async () => {
+      const o = await order(id);
+      if (o?.payment_status !== "pending") return;
+      const changed = await db.exec(
+        "UPDATE payment_attempts SET state='rejected' WHERE order_id=$1 AND state='creating'",
+        [id],
+      );
+      if (!Number(changed.changes)) return;
+      await release(o);
+      o.payment_status = "expired";
+      await saveOrder(o);
+    });
+  }
   async function expire() {
     return await transaction(async () => {
       const rows = await db.many(
@@ -362,7 +376,7 @@ export async function openStore(
         }),
       )
     ).sort((a, b) => a.id.localeCompare(b.id));
-    if (!/^[1-9]\d{5}$/.test(pin || ""))
+    if (typeof pin !== "string" || !/^[1-9]\d{5}$/.test(pin))
       throw new StoreError("Enter a six-digit delivery PIN code.");
     // Longest matching prefix wins, making a specific PIN override a broader zone.
     const candidates = delivery.zones
@@ -591,6 +605,7 @@ export async function openStore(
     order,
     settings,
     expire,
+    rejectPaymentSetup,
     quote,
     reserve,
     confirm,
