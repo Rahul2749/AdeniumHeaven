@@ -618,6 +618,7 @@ export async function openStore(
         .map(rowProduct)
         .filter((p) => admin || p.published),
     async updateProduct(id, input, actor) {
+      await expire();
       return await transaction(async () => {
         const extraPhotos = (await db.many("SELECT id FROM media")).map(
           (row) => row.id,

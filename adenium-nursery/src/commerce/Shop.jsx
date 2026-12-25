@@ -8,11 +8,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { money, navigate, price, useCommerce } from "./CommerceContext";
-import {
-  nurseryPhotos,
-  nurseryPhotoById,
-  photoEnquiryUrl,
-} from "../data/nurseryPhotos";
+import { nurseryPhotoById, photoEnquiryUrl } from "../data/nurseryPhotos";
 import NurseryPhoto from "../components/NurseryPhoto";
 import "./Shop.css";
 import PlantCard from "./PlantCard";
@@ -1477,7 +1473,11 @@ function Admin() {
           eyebrow="Adenium Heaven / Owner"
           title={
             tab === "plants"
-              ? "Plants & stock"
+              ? editing
+                ? editing.id
+                  ? "Edit listing"
+                  : "Add listing"
+                : "Plants & stock"
               : tab === "orders"
                 ? "Orders"
                 : tab === "community"
@@ -1485,31 +1485,33 @@ function Admin() {
                   : "Delivery & policies"
           }
         >
-          {tab === "plants" && (
+          {tab === "plants" && !editing && (
             <button
               className="shop-secondary"
-              disabled={busy || Boolean(editing)}
-              onClick={() =>
+              disabled={busy}
+              onClick={() => {
+                setError("");
+                setMessage("");
                 setEditing({
                   name: "",
                   reference: "",
                   description: "",
-                  photoId: nurseryPhotos[0].id,
-                  type: "enquiry",
+                  photoId: "",
+                  type: "",
                   price: 0,
                   discount: 0,
                   stock: 0,
                   size: "",
                   shipsAs: "",
                   published: false,
-                })
-              }
+                });
+              }}
             >
               Add listing +
             </button>
           )}
         </Intro>
-        <ErrorMessage error={error} />
+        {!editing && <ErrorMessage error={error} />}
         <p className="shop-save-status" role="status">
           {message}
         </p>
@@ -1519,19 +1521,27 @@ function Admin() {
               <ProductEditor
                 key={editing.id || "new"}
                 value={editing}
+                saveError={error}
                 setValue={setEditing}
                 busy={busy}
-                onCancel={() => setEditing(null)}
+                onCancel={() => {
+                  setError("");
+                  setMessage("");
+                  setEditing(null);
+                }}
                 onSave={(product) => {
-                  run(async () => {
-                    await api(
-                      editing.id
-                        ? `/admin/products/${editing.id}`
-                        : "/admin/products",
-                      { method: editing.id ? "PUT" : "POST", body: product },
-                    );
-                    setEditing(null);
-                  }, "Plant saved. The storefront now reflects your changes.");
+                  run(
+                    async () => {
+                      await api(
+                        editing.id
+                          ? `/admin/products/${editing.id}`
+                          : "/admin/products",
+                        { method: editing.id ? "PUT" : "POST", body: product },
+                      );
+                      setEditing(null);
+                    },
+                    product.published ? "Listing published." : "Draft saved.",
+                  );
                 }}
               />
             ) : (
@@ -1559,7 +1569,11 @@ function Admin() {
                       </p>
                       <button
                         className="shop-link"
-                        onClick={() => setEditing({ ...p })}
+                        onClick={() => {
+                          setError("");
+                          setMessage("");
+                          setEditing({ ...p });
+                        }}
                       >
                         Edit listing →
                       </button>
@@ -1768,13 +1782,26 @@ function Admin() {
     </div>
   );
 }
-function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
+function ProductEditor({
+  value: p,
+  setValue,
+  busy,
+  onSave,
+  onCancel,
+  saveError,
+}) {
   const { photos, photosById, api, refresh, config } = useCommerce();
+  const [uploaded, setUploaded] = useState(null);
+  const selectedPhoto =
+    photosById[p.photoId] || (uploaded?.id === p.photoId ? uploaded : null);
+  const fileInput = useRef(null);
   const active = useRef(true);
   const editorRef = useRef(null);
   useEffect(() => {
     active.current = true;
-    editorRef.current?.scrollIntoView({ block: "start" });
+    editorRef.current
+      ?.closest(".shop-admin-content")
+      ?.scrollIntoView({ block: "start" });
     return () => {
       active.current = false;
     };
@@ -1783,9 +1810,9 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
     [uploadError, setUploadError] = useState(""),
     [photoSource, setPhotoSource] = useState(null),
     [draft, setDraft] = useState(() => ({
-      price: String(p.price / 100),
-      discount: String(p.discount),
-      stock: String(p.stock),
+      price: p.id ? String(p.price / 100) : "",
+      discount: p.id ? String(p.discount) : "",
+      stock: p.id ? String(p.stock) : "",
       deliveryCharge:
         p.deliveryCharge == null ? "" : String(p.deliveryCharge / 100),
     })),
@@ -1804,6 +1831,7 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
       });
       await refresh();
       if (!active.current) return;
+      setUploaded(photo);
       setValue((current) =>
         current ? { ...current, photoId: photo.id } : current,
       );
@@ -1820,11 +1848,24 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
     setDraft((current) => ({ ...current, [key]: value }));
     setNumberError("");
   };
+  const selling = p.type === "exact" || p.type === "batch";
+  const numbers = () =>
+    productNumbers(
+      {
+        ...draft,
+        price: draft.price || (selling ? "" : "0"),
+        discount: draft.discount || "0",
+        stock: draft.stock || (selling ? "" : "0"),
+      },
+      p.type,
+    );
   let salePrice;
-  try {
-    salePrice = money(price(productNumbers(draft, p.type)));
-  } catch {
-    salePrice = "Enter valid price, discount and stock";
+  if (selling && draft.price && draft.discount) {
+    try {
+      salePrice = money(price(numbers()));
+    } catch {
+      salePrice = null;
+    }
   }
   return (
     <form
@@ -1834,9 +1875,18 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
         event.preventDefault();
         if (busy || uploading || photoSource) return;
         try {
-          const numbers = productNumbers(draft, p.type);
+          if (!selectedPhoto) {
+            setUploadError("Add a plant photo before saving.");
+            editorRef.current?.scrollIntoView({ block: "start" });
+            return;
+          }
+          if (selling && !Number(draft.price))
+            throw new Error("Enter a price above ₹0.");
+          const values = selling
+            ? numbers()
+            : { price: p.price, stock: p.stock, discount: p.discount };
           setNumberError("");
-          onSave({ ...p, ...numbers });
+          onSave({ ...p, ...values });
         } catch (error) {
           setNumberError(error.message);
         }
@@ -1856,26 +1906,90 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
           />
         ) : (
           <>
-            <Photo product={p} />
-            <button
-              type="button"
-              className="shop-secondary"
-              disabled={busy || !config.storageReady}
-              onClick={() => {
+            {selectedPhoto && (
+              <NurseryPhoto photo={selectedPhoto} fit="contain" />
+            )}
+            <input
+              type="file"
+              hidden
+              ref={fileInput}
+              aria-label="Upload plant photo"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={busy || uploading || !config.storageReady}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                if (file.size > 10 * 1024 * 1024) {
+                  setUploadError("Choose a photo smaller than 10 MB.");
+                  return;
+                }
+                if (
+                  !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+                ) {
+                  setUploadError("Choose a JPEG, PNG or WebP photograph.");
+                  return;
+                }
                 setUploadError("");
-                setPhotoSource({
-                  src: photosById[p.photoId].src,
-                  key: Date.now(),
-                });
+                upload(file);
               }}
-            >
-              Crop, rotate & align photo
-            </button>
+            />
+
+            {config.storageReady && (
+              <button
+                type="button"
+                className={p.photoId ? "shop-secondary" : "listing-upload"}
+                disabled={busy || uploading}
+                onClick={() => fileInput.current.click()}
+              >
+                {uploading
+                  ? "Uploading photo…"
+                  : p.photoId
+                    ? "Change photo"
+                    : "Add plant photo +"}
+              </button>
+            )}
+            {selectedPhoto && config.storageReady && (
+              <button
+                type="button"
+                className="shop-link"
+                disabled={busy || uploading}
+                onClick={() => {
+                  setUploadError("");
+                  setPhotoSource({ src: selectedPhoto.src, key: Date.now() });
+                }}
+              >
+                Edit photo
+              </button>
+            )}
+            {!config.storageReady && (
+              <p className="shop-note">
+                Choose a saved photo below. Uploads are unavailable.
+              </p>
+            )}
+            <details className="listing-library">
+              <summary>Choose a saved photo</summary>
+              <div>
+                {photos.map((photo) => (
+                  <button
+                    type="button"
+                    key={photo.id}
+                    disabled={busy || uploading}
+                    aria-pressed={p.photoId === photo.id}
+                    onClick={(event) => {
+                      field("photoId", photo.id);
+                      setUploadError("");
+                      event.currentTarget.closest("details").open = false;
+                    }}
+                  >
+                    <NurseryPhoto photo={photo} fit="contain" sizes="96px" />
+                    {photo.reference}
+                  </button>
+                ))}
+              </div>
+            </details>
           </>
         )}
-        <p className="shop-note">
-          Originals stay available. Save the listing to update its photo.
-        </p>
         {uploadError && (
           <p className="shop-error" role="alert">
             {uploadError}
@@ -1884,59 +1998,10 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
       </div>
       <fieldset className="shop-editor-fields" disabled={busy || uploading}>
         <label>
-          Nursery photograph
-          <select
-            value={p.photoId}
-            onChange={(e) => {
-              field("photoId", e.target.value);
-              setPhotoSource(null);
-              setUploadError("");
-            }}
-          >
-            {photos.map((photo) => (
-              <option key={photo.id} value={photo.id}>
-                {photo.reference} · {photo.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Upload nursery photo to Tigris
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={uploading || !config.storageReady}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (!file) return;
-              if (file.size > 10 * 1024 * 1024) {
-                setUploadError("Choose a photo smaller than 10 MB.");
-                return;
-              }
-              if (
-                !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-              ) {
-                setUploadError("Choose a JPEG, PNG or WebP photograph.");
-                return;
-              }
-              setUploadError("");
-              setPhotoSource({ file, key: Date.now() });
-            }}
-          />
-        </label>
-        {!config.storageReady && (
-          <p className="shop-note">
-            Photo uploads will open after Tigris is configured.
-          </p>
-        )}
-        {uploading && (
-          <p role="status">Uploading and preparing responsive photos…</p>
-        )}
-        <label>
-          Display name
+          Plant name *
           <input
             required
+            pattern={String.raw`.*\S.*`}
             maxLength={200}
             value={p.name}
             onChange={(e) => field("name", e.target.value)}
@@ -1947,121 +2012,128 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
           <input
             maxLength={40}
             autoCapitalize="characters"
-            placeholder="For example, AH-27"
+            placeholder="Leave blank for an automatic code"
             value={p.reference || ""}
             onChange={(e) => field("reference", e.target.value)}
           />
         </label>
-        <p className="shop-note">
-          Use a unique code for this listing. Leave blank to keep its existing
-          reference or generate one for a new listing. Photo-library labels stay
-          unchanged.
-        </p>
         <label>
           Description
           <textarea
+            rows={3}
             maxLength={2000}
             value={p.description}
             onChange={(e) => field("description", e.target.value)}
           />
         </label>
         <label>
-          Listing type
+          Listing type *
           <select
+            required
             value={p.type}
             onChange={(e) => {
               field("type", e.target.value);
-              if (e.target.value === "exact" && Number(draft.stock) > 1)
+              setNumberError("");
+              if (
+                e.target.value === "exact" &&
+                (draft.stock === "" || Number(draft.stock) > 1)
+              )
                 numberField("stock", "1");
             }}
           >
+            <option value="" disabled>
+              Choose how to list this plant
+            </option>
             <option value="enquiry">Enquiry only</option>
             <option value="exact">Exact plant pictured</option>
-            <option value="batch">Batch with representative photograph</option>
+            <option value="batch">Batch of similar plants</option>
           </select>
         </label>
-        <div className="shop-form-grid">
-          <label>
-            Price including applicable tax (₹)
-            <input
-              type="text"
-              inputMode="decimal"
-              maxLength={12}
-              required
-              value={draft.price}
-              onChange={(e) => numberField("price", e.target.value)}
-            />
-          </label>
-          <label>
-            Discount (%)
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={3}
-              required
-              value={draft.discount}
-              onChange={(e) => numberField("discount", e.target.value)}
-            />
-          </label>
-          <label>
-            Available stock
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={5}
-              required
-              value={draft.stock}
-              onChange={(e) => numberField("stock", e.target.value)}
-            />
-          </label>
-          <label>
-            Measured size
-            <input
-              maxLength={200}
-              required={p.type !== "enquiry"}
-              value={p.size}
-              onChange={(e) => field("size", e.target.value)}
-            />
-          </label>
-          <label className="shop-span-two">
-            Ships as (pot, bare root, etc.)
-            <input
-              maxLength={200}
-              required={p.type !== "enquiry"}
-              value={p.shipsAs}
-              onChange={(e) => field("shipsAs", e.target.value)}
-            />
-          </label>
-          <label className="shop-span-two">
-            Delivery charge for this listing (₹, optional)
-            <input
-              type="text"
-              inputMode="decimal"
-              maxLength={10}
-              placeholder="Blank: use zone charge, or free if no zones"
-              value={draft.deliveryCharge}
-              onChange={(e) => numberField("deliveryCharge", e.target.value)}
-            />
-          </label>
-        </div>
-        <p className="shop-note">
-          Enter 0 for free delivery. This charge applies once per listing in an
-          order, regardless of quantity. Charges from different listings are
-          added together. A blank charge uses the delivery-zone fee, or free
-          delivery if no zones are configured.
-        </p>
+        {selling && (
+          <>
+            {" "}
+            <div className="shop-form-grid">
+              <label>
+                Price (₹, tax included) *
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  maxLength={12}
+                  required
+                  value={draft.price}
+                  onChange={(e) => numberField("price", e.target.value)}
+                />
+              </label>
+              <label>
+                Discount (%)
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={3}
+                  placeholder="Optional"
+                  value={draft.discount}
+                  onChange={(e) => numberField("discount", e.target.value)}
+                />
+              </label>
+              <label>
+                Available stock {p.type === "exact" ? "(0 or 1)" : ""} *
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={5}
+                  required
+                  value={draft.stock}
+                  onChange={(e) => numberField("stock", e.target.value)}
+                />
+              </label>
+              <label>
+                Measured size *
+                <input
+                  maxLength={200}
+                  required={p.type !== "enquiry"}
+                  value={p.size}
+                  onChange={(e) => field("size", e.target.value)}
+                />
+              </label>
+              <label className="shop-span-two">
+                Ships as *
+                <input
+                  maxLength={200}
+                  required={p.type !== "enquiry"}
+                  placeholder="Pot or bare root"
+                  value={p.shipsAs}
+                  onChange={(e) => field("shipsAs", e.target.value)}
+                />
+              </label>
+              <label className="shop-span-two">
+                Delivery charge for this listing (₹, optional)
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  maxLength={10}
+                  placeholder="Leave blank for zone rate or free delivery"
+                  value={draft.deliveryCharge}
+                  onChange={(e) =>
+                    numberField("deliveryCharge", e.target.value)
+                  }
+                />
+              </label>
+            </div>
+            <p className="shop-note">
+              Delivery applies once per listing. Enter 0 for free delivery.
+            </p>
+            {salePrice && <p className="shop-note">Sale price: {salePrice}</p>}
+          </>
+        )}
         <label className="shop-check">
           <input
             type="checkbox"
             checked={p.published}
             onChange={(e) => field("published", e.target.checked)}
           />{" "}
-          Published in the shop
+          Show in the shop
         </label>
-        <p className="shop-note">
-          Stock here means units still available, excluding active checkout
-          reservations. Sale price: {salePrice}.
-        </p>
+        <ErrorMessage error={saveError} />
         {numberError && (
           <p className="shop-error" role="alert">
             {numberError}
@@ -2069,7 +2141,7 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
         )}
         {photoSource && (
           <p className="shop-note">
-            Apply or cancel the photo adjustment before saving this listing.
+            Use the edited photo or cancel the edit to save.
           </p>
         )}
         <div className="shop-actions">
@@ -2077,7 +2149,7 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
             className="shop-primary"
             disabled={busy || uploading || Boolean(photoSource)}
           >
-            Save listing ↗
+            {busy ? "Saving…" : p.published ? "Save & publish" : "Save draft"}
           </button>
           <button type="button" className="shop-secondary" onClick={onCancel}>
             Cancel
