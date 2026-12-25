@@ -492,6 +492,7 @@ test("both provider routes lock an order to one provider, verify asynchronously 
     refunds = 0;
   const provider = {
     name: "Cashfree",
+    mode: "sandbox",
     create: async (order) => {
       assert.ok(order.expires > Date.now() + 15 * 60 * 1000);
       creates++;
@@ -590,6 +591,10 @@ test("both provider routes lock an order to one provider, verify asynchronously 
   const response = await post("/checkout", a),
     data = await response.json();
   assert.equal(response.status, 200);
+  assert.match(
+    response.headers.get("content-security-policy"),
+    /(?:^|;)form-action 'self' https:\/\/sandbox\.cashfree\.com(?:;|$)/,
+  );
   assert.equal(data.checkout.provider, "cashfree");
   assert.equal((await post("/checkout", a)).status, 200);
   assert.equal(creates, 1);

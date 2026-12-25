@@ -45,11 +45,15 @@ export async function createApp({
   app.locals.flushPayments = payments.flush;
   app.disable("x-powered-by");
   app.set("trust proxy", trustProxy ? "loopback" : false);
+  const formAction = ["'self'"];
+  if (cashfreeCheckoutEnabled && providers.cashfree?.mode === "sandbox")
+    formAction.push("https://sandbox.cashfree.com");
   app.use(
     helmet({
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
+          formAction,
           scriptSrc: ["'self'", "https://sdk.cashfree.com"],
           styleSrc: [
             "'self'",
