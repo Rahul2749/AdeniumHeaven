@@ -139,6 +139,7 @@ export async function paymentRoutes(
             throw new StoreError("Please accept the sale and delivery terms.");
           const o = await store.reserve({
             ...req.body,
+            provider: selected,
             userId: req.user?.id || null,
             origin,
           });

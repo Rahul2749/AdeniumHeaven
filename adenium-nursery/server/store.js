@@ -418,6 +418,7 @@ export async function openStore(
     };
   }
   async function reserve({
+    provider,
     items,
     address,
     requestKey,
@@ -491,7 +492,8 @@ export async function openStore(
           fingerprint,
           "pending",
           "unfulfilled",
-          now + 15 * 60 * 1000,
+          // Cashfree requires strictly more than 15 minutes when the request arrives.
+          now + (provider === "cashfree" ? 16 : 15) * 60 * 1000,
           now,
           JSON.stringify({
             ...q,

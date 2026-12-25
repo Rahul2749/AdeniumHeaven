@@ -492,7 +492,8 @@ test("both provider routes lock an order to one provider, verify asynchronously 
     refunds = 0;
   const provider = {
     name: "Cashfree",
-    create: async () => {
+    create: async (order) => {
+      assert.ok(order.expires > Date.now() + 15 * 60 * 1000);
       creates++;
       return {
         provider: "cashfree",
