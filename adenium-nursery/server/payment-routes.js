@@ -183,7 +183,7 @@ export async function paymentRoutes(
               ) {
                 await store.rejectPaymentSetup(o.id);
                 throw new StoreError(
-                  "Cashfree declined payment setup. Your bag is saved and stock has been released. Check your delivery details and try again.",
+                  "Cashfree could not start payment. Your bag is saved and stock has been released. Please contact the nursery if this continues.",
                   422,
                 );
               }

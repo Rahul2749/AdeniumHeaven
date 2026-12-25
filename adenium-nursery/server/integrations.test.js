@@ -358,7 +358,15 @@ test("Cashfree uses rupees, stable idempotency and a hosted payment session", as
   const result = await provider.create(order, order.gateway_id);
   assert.equal(result.sessionId, "session_test");
   assert.equal(result.mode, "sandbox");
-  assert.equal(JSON.parse(requests[0].body).order_amount, 2310.5);
+  const payload = JSON.parse(requests[0].body);
+  assert.equal(payload.order_amount, 2310.5);
+  const redirect = new URL(payload.order_meta.return_url);
+  assert.equal(redirect.hash, "");
+  assert.equal(redirect.searchParams.get("payment_return"), order.id);
+  assert.equal(
+    Date.parse(payload.order_expiry_time),
+    Math.floor(order.expires / 1000) * 1000,
+  );
   assert.equal(requests[0].headers["x-idempotency-key"], order.id);
   assert.equal((await provider.payment(order)).amount, 231050);
   amount = 1;

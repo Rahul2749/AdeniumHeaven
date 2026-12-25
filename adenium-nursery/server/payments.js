@@ -67,7 +67,22 @@ async function request(fetcher, url, options = {}) {
       502,
     );
     e.upstreamStatus = response.status;
-    // Keep credentials, customer details and session IDs out of the journal.
+    // Log only machine codes and known field names. Messages may contain customer data.
+    if (url.endsWith("/pg/orders") && options.method === "POST") {
+      const details = await response.json().catch(() => null);
+      const code = details?.code;
+      const field = String(details?.message || "").match(
+        /\b(?:order_meta|customer_details|return_url|notify_url|customer_id|customer_name|customer_email|customer_phone|order_expiry_time|order_amount|order_currency|order_id|x-idempotency-key)\b/g,
+      );
+      console.error(
+        "Cashfree create order",
+        response.status,
+        typeof code === "string" && /^[a-z_]{2,64}$/i.test(code)
+          ? code
+          : "unknown",
+        field?.join(",") || "unspecified",
+      );
+    }
     console.error(
       "Payment gateway HTTP error",
       options.method,
@@ -267,7 +282,9 @@ export function createPayments(env = process.env, fetcher = fetch) {
               order_id: id,
               order_amount: o.total / 100,
               order_currency: "INR",
-              order_expiry_time: new Date(o.expires).toISOString(),
+              order_expiry_time: new Date(o.expires)
+                .toISOString()
+                .replace(/\.\d{3}Z$/, "Z"),
               customer_details: {
                 customer_id: `ah_${o.id.replaceAll("-", "")}`,
                 customer_name: o.address.name,
@@ -275,7 +292,7 @@ export function createPayments(env = process.env, fetcher = fetch) {
                 customer_phone: o.address.mobile,
               },
               order_meta: {
-                return_url: `${origin}/#/order/${o.id}`,
+                return_url: `${origin}/?payment_return=${o.id}`,
                 notify_url: `${origin}/api/webhooks/cashfree`,
               },
             },

@@ -402,6 +402,10 @@
   gap: 25px;
   padding: 60px 25px;
 }
+.shop-required {
+  color: #993c29;
+  font-weight: 600;
+}
 .shop-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

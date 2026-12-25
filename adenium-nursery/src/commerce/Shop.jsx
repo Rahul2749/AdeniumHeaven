@@ -462,18 +462,23 @@ function DeliveryForm({ value, onChange, children }) {
               ["email", "address"].includes(key) ? "shop-span-two" : ""
             }
           >
-            {
+            <span>
               {
-                email: "Email address",
-                name: "Full name",
-                mobile: "Mobile number",
-                address: "Street address",
-                city: "City",
-                state: "State",
-                pin: "PIN code",
-              }[key]
-            }
-            <span aria-hidden="true"> *</span>
+                {
+                  email: "Email address",
+                  name: "Full name",
+                  mobile: "Mobile number",
+                  address: "Street address",
+                  city: "City",
+                  state: "State",
+                  pin: "PIN code",
+                }[key]
+              }
+              <span aria-hidden="true" className="shop-required">
+                {" "}
+                *
+              </span>
+            </span>
             <input
               name={key}
               type={key === "email" ? "email" : "text"}
