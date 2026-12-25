@@ -842,20 +842,29 @@ function Order({ id }) {
     setBusy(true);
     setError("");
     try {
-      const o = await api(`/orders/${id}/reconcile`, {
-        method: "POST",
-        headers,
-        body: {},
-      });
-      setOrder(o);
-      if (["pending", "expired"].includes(o.paymentStatus)) await refresh();
-      if (["expired", "refund_pending"].includes(o.paymentStatus))
-        sessionStorage.removeItem("adenium-checkout");
-      if (["paid", "refund_required", "refunded"].includes(o.paymentStatus)) {
-        sessionStorage.removeItem("adenium-checkout");
-        settleBag(o, setBag);
-        await refresh();
+      let o;
+      try {
+        o = await api(`/orders/${id}/reconcile`, {
+          method: "POST",
+          headers,
+          body: {},
+        });
+      } catch (failure) {
+        // The saved order remains readable during a gateway outage.
+        o = await api(`/orders/${id}`, { headers });
+        setError(
+          `${failure.message} Showing the saved order. Payment status could not be verified.`,
+        );
       }
+      setOrder(o);
+      if (o.paymentStatus !== "pending") {
+        const saved = sessionStorage.getItem("adenium-checkout");
+        if (saved && JSON.parse(saved).token === headers["x-order-token"])
+          sessionStorage.removeItem("adenium-checkout");
+      }
+      if (["paid", "refund_required", "refunded"].includes(o.paymentStatus))
+        settleBag(o, setBag);
+      await refresh();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -910,7 +919,18 @@ function Order({ id }) {
     <section className="shop-page">
       <ErrorMessage error={error} />
       {!order ? (
-        <p>Loading your order…</p>
+        error ? (
+          <div className="shop-actions">
+            <button className="shop-secondary" disabled={busy} onClick={load}>
+              Retry order lookup
+            </button>
+            <a className="shop-link" href="#/cart">
+              Back to bag →
+            </a>
+          </div>
+        ) : (
+          <p>Loading your order…</p>
+        )
       ) : (
         <>
           <Intro
@@ -1045,6 +1065,11 @@ function Order({ id }) {
                   Refresh payment status
                 </button>
               </div>
+              {order.paymentStatus === "expired" && (
+                <a className="shop-link" href="#/cart">
+                  Return to your bag →
+                </a>
+              )}
               <a className="shop-link" href="#/account">
                 My account & orders →
               </a>
@@ -2411,7 +2436,7 @@ export default function Shop({ route }) {
           ) : page === "admin" ? (
             <Admin />
           ) : page === "order" ? (
-            <Order id={id} />
+            <Order key={id} id={id} />
           ) : page === "feedback" ? (
             <section className="shop-page">
               <Intro

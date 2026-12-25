@@ -50,7 +50,12 @@ async function request(fetcher, url, options = {}) {
       redirect: "error",
       signal: AbortSignal.timeout(12000),
     });
-  } catch {
+  } catch (error) {
+    console.error(
+      "Payment gateway request failed",
+      options.method,
+      error.cause?.code || error.name,
+    );
     throw new StoreError(
       "Payment service could not be reached. Your order is saved; check its status before retrying.",
       502,
@@ -62,6 +67,12 @@ async function request(fetcher, url, options = {}) {
       502,
     );
     e.upstreamStatus = response.status;
+    // Keep credentials, customer details and session IDs out of the journal.
+    console.error(
+      "Payment gateway HTTP error",
+      options.method,
+      response.status,
+    );
     throw e;
   }
   return response.json();

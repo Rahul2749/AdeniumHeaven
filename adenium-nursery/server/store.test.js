@@ -615,3 +615,42 @@ test("Cashfree setup rejection restores the last plant once, ambiguous errors re
   assert.equal(pending.paymentStatus, "pending");
   assert.equal((await store.product(plant)).stock, 0);
 });
+
+test("an expired hold remains readable when Cashfree status lookup fails", async (t) => {
+  let now = Date.now();
+  const store = await setup(t, { clock: () => now });
+  const request = await attempt(store);
+  const order = await store.reserve(request);
+  await store.db.exec(
+    "INSERT INTO payment_attempts(order_id,provider,merchant_id,state) VALUES($1,'cashfree',$2,'creating')",
+    [order.id, "ah_test"],
+  );
+  now = order.expires + 1;
+  const app = await createApp({
+    store,
+    providers: {
+      cashfree: {
+        payment: async () => {
+          throw new Error("Offline");
+        },
+      },
+    },
+  });
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const url = `http://127.0.0.1:${server.address().port}/api/orders/${order.id}`;
+  const headers = {
+    "x-order-token": request.token,
+    Origin: "http://127.0.0.1:5173",
+  };
+  assert.equal(
+    (await fetch(url + "/reconcile", { method: "POST", headers })).status,
+    500,
+  );
+  assert.equal((await fetch(url)).status, 403);
+  const saved = await (await fetch(url, { headers })).json();
+  assert.equal(saved.paymentStatus, "expired");
+  assert.equal(saved.id, order.id);
+  assert.equal((await store.product(plant)).stock, 1);
+});
