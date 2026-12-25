@@ -99,6 +99,14 @@ const refundStatus = (state) =>
       ? "failed"
       : "pending";
 const cashfreePaise = (value) => Math.round(Number(value) * 100);
+function cashfreeExpiry(expires) {
+  // Express the stock deadline in IST using Cashfree's explicit offset format.
+  const offsetMs = 330 * 60 * 1000;
+  return new Date(Number(expires) + offsetMs)
+    .toISOString()
+    .replace(/\.\d{3}Z$/, "+05:30");
+}
+
 export function createPayments(env = process.env, fetcher = fetch) {
   const mode = env.PAYMENT_MODE || "sandbox";
   if (!["sandbox", "production"].includes(mode))
@@ -282,9 +290,7 @@ export function createPayments(env = process.env, fetcher = fetch) {
               order_id: id,
               order_amount: o.total / 100,
               order_currency: "INR",
-              order_expiry_time: new Date(o.expires)
-                .toISOString()
-                .replace(/\.\d{3}Z$/, "Z"),
+              order_expiry_time: cashfreeExpiry(o.expires),
               customer_details: {
                 customer_id: `ah_${o.id.replaceAll("-", "")}`,
                 customer_name: o.address.name,

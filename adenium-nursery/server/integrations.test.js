@@ -363,6 +363,7 @@ test("Cashfree uses rupees, stable idempotency and a hosted payment session", as
   const redirect = new URL(payload.order_meta.return_url);
   assert.equal(redirect.hash, "");
   assert.equal(redirect.searchParams.get("payment_return"), order.id);
+  assert.match(payload.order_expiry_time, /T\d{2}:\d{2}:\d{2}\+05:30$/);
   assert.equal(
     Date.parse(payload.order_expiry_time),
     Math.floor(order.expires / 1000) * 1000,
