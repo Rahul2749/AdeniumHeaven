@@ -9,6 +9,8 @@ const compactMoney = (value) => money(value).replace(/\.00$/, "");
 export default function PlantCard({ photo, product }) {
   const { add, bag } = useCommerce();
   const name = product?.name || photo.name;
+  const reference = product?.reference || photo.reference;
+  const enquiryPhoto = { ...photo, name, reference };
   const purchasable = product && product.type !== "enquiry";
   const wholePlant = photo.wholePlant || product?.type === "exact";
   const quantity = bag.find((item) => item.id === product?.id)?.quantity || 0;
@@ -32,12 +34,12 @@ export default function PlantCard({ photo, product }) {
           sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw"
         />
         <span className="nursery-product-badge">
-          {product?.type === "exact" ? "Exact plant" : photo.reference}
+          {product?.type === "exact" ? "Exact plant" : reference}
         </span>
       </a>
       <div className="nursery-product-info">
         <p className="nursery-product-type">
-          {product?.type === "exact" ? photo.reference : photo.group}
+          {product?.type === "exact" ? reference : photo.group}
         </p>
         <h3>
           <a href={href} {...external}>
@@ -83,10 +85,10 @@ export default function PlantCard({ photo, product }) {
           ) : (
             <a
               className="nursery-product-add"
-              href={photoEnquiryUrl(photo)}
+              href={photoEnquiryUrl(enquiryPhoto)}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Enquire on WhatsApp about ${name}, photo ${photo.reference}`}
+              aria-label={`Enquire on WhatsApp about ${name}, reference ${reference}`}
             >
               <MessageCircle size={18} aria-hidden="true" />
             </a>

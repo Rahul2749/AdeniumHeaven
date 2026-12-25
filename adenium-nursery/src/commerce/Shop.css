@@ -693,6 +693,25 @@
 .shop-settings > .shop-note {
   margin: 0;
 }
+.shop-item-delivery {
+  display: block;
+  margin-top: 5px;
+  color: var(--shop-soft);
+  font-size: 12px;
+}
+.shop-policy-draft {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid var(--shop-line);
+  font-size: 13px;
+}
+.shop-policy-draft summary {
+  cursor: pointer;
+}
+.shop-policy-draft p {
+  margin: 14px 0;
+  line-height: 1.7;
+}
 .shop-zone {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 100px;

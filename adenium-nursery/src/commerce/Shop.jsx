@@ -20,6 +20,7 @@ import Community, { CommunityInbox } from "./Community";
 import { openPayment } from "./PaymentCheckout";
 import { productNumbers } from "./productNumbers";
 import PhotoEditor from "./PhotoEditor";
+import { policyDrafts } from "./policyDrafts";
 
 const typeLabel = {
   exact: "Exact plant",
@@ -123,7 +124,11 @@ function Product({ id }) {
                 className="shop-primary"
                 target="_blank"
                 rel="noopener noreferrer"
-                href={photoEnquiryUrl(photosById[p.photoId])}
+                href={photoEnquiryUrl({
+                  ...photosById[p.photoId],
+                  name: p.name,
+                  reference: p.reference,
+                })}
               >
                 Enquire about this plant <ArrowUpRight size={18} />
               </a>
@@ -170,6 +175,14 @@ function Product({ id }) {
               <div>
                 <dt>Ships as</dt>
                 <dd>{p.shipsAs}</dd>
+              </div>
+              <div>
+                <dt>Delivery</dt>
+                <dd>
+                  {p.deliveryCharge == null
+                    ? "Calculated at checkout"
+                    : `${money(p.deliveryCharge)} once per order for this listing`}
+                </dd>
               </div>
             </dl>
           )}
@@ -252,6 +265,11 @@ function Summary({ quote, children }) {
         <div className="shop-summary-row" key={item.id}>
           <span>
             {item.name} × {item.quantity}
+            {item.deliveryCharge != null && (
+              <small className="shop-item-delivery">
+                Delivery: {money(item.deliveryCharge)} for this listing
+              </small>
+            )}
           </span>
           <span>{money(item.unit * item.quantity)}</span>
         </div>
@@ -1438,6 +1456,7 @@ function Admin() {
               onClick={() =>
                 setEditing({
                   name: "",
+                  reference: "",
                   description: "",
                   photoId: nurseryPhotos[0].id,
                   type: "enquiry",
@@ -1731,6 +1750,8 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
       price: String(p.price / 100),
       discount: String(p.discount),
       stock: String(p.stock),
+      deliveryCharge:
+        p.deliveryCharge == null ? "" : String(p.deliveryCharge / 100),
     })),
     [numberError, setNumberError] = useState("");
   const upload = async (file) => {
@@ -1886,6 +1907,21 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
           />
         </label>
         <label>
+          Plant reference (optional)
+          <input
+            maxLength={40}
+            autoCapitalize="characters"
+            placeholder="For example, AH-27"
+            value={p.reference || ""}
+            onChange={(e) => field("reference", e.target.value)}
+          />
+        </label>
+        <p className="shop-note">
+          Use a unique code for this listing. Leave blank to keep its existing
+          reference or generate one for a new listing. Photo-library labels stay
+          unchanged.
+        </p>
+        <label>
           Description
           <textarea
             maxLength={2000}
@@ -1960,7 +1996,24 @@ function ProductEditor({ value: p, setValue, busy, onSave, onCancel }) {
               onChange={(e) => field("shipsAs", e.target.value)}
             />
           </label>
+          <label className="shop-span-two">
+            Delivery charge for this listing (₹, optional)
+            <input
+              type="text"
+              inputMode="decimal"
+              maxLength={10}
+              placeholder="Blank: use zone charge, or free if no zones"
+              value={draft.deliveryCharge}
+              onChange={(e) => numberField("deliveryCharge", e.target.value)}
+            />
+          </label>
         </div>
+        <p className="shop-note">
+          Enter 0 for free delivery. This charge applies once per listing in an
+          order, regardless of quantity. Charges from different listings are
+          added together. A blank charge uses the delivery-zone fee, or free
+          delivery if no zones are configured.
+        </p>
         <label className="shop-check">
           <input
             type="checkbox"
@@ -2013,7 +2066,8 @@ function SettingsEditor({ settings: s, setSettings, busy, onSave, health }) {
       </label>
       <p className="shop-note">
         Payments also require configured PhonePe or Cashfree credentials. All
-        delivery and policy details must be complete before checkout opens.
+        policies and the dispatch estimate must be complete before checkout
+        opens. Shipping zones are optional.
       </p>
       <label>
         Dispatch estimate
@@ -2023,7 +2077,13 @@ function SettingsEditor({ settings: s, setSettings, busy, onSave, health }) {
           onChange={(e) => setSettings({ ...s, dispatch: e.target.value })}
         />
       </label>
-      <h2>Shipping zones</h2>
+      <h2>Shipping zones (optional)</h2>
+      <p className="shop-note">
+        Leave zones empty to accept any valid Indian delivery PIN and use
+        listing delivery charges. If you add zones, only their matching PIN
+        codes can order. The zone fee is charged once for listings without their
+        own delivery charge.
+      </p>
       {s.zones.map((z, i) => (
         <div className="shop-zone" key={i}>
           <label>
@@ -2110,25 +2170,52 @@ function SettingsEditor({ settings: s, setSettings, busy, onSave, health }) {
         Use a complete six-digit PIN for a single locality or a prefix for a
         wider area. The most specific matching prefix wins.
       </p>
+      <p className="shop-note">
+        You can preview basic policy drafts below and use them as a starting
+        point. Review them and add your business contact details and specific
+        arrangements before publishing. Existing text changes only when you
+        choose a draft and save these settings.
+      </p>
       {Object.entries({
         shipping: "Shipping policy",
         returns: "Cancellations, refunds & arrival damage",
         privacy: "Privacy policy",
         terms: "Terms of sale",
       }).map(([key, label]) => (
-        <label key={key}>
-          {label}
-          <textarea
-            rows={5}
-            value={s.policies[key]}
-            onChange={(e) =>
-              setSettings({
-                ...s,
-                policies: { ...s.policies, [key]: e.target.value },
-              })
-            }
-          />
-        </label>
+        <div className="shop-policy-editor" key={key}>
+          <label>
+            {label}
+            <textarea
+              rows={5}
+              value={s.policies[key]}
+              onChange={(e) =>
+                setSettings({
+                  ...s,
+                  policies: { ...s.policies, [key]: e.target.value },
+                })
+              }
+            />
+          </label>
+          <details className="shop-policy-draft">
+            <summary>Preview basic {label.toLowerCase()} draft</summary>
+            <p>{policyDrafts[key]}</p>
+            <button
+              className="shop-secondary"
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                setSettings({
+                  ...s,
+                  policies: { ...s.policies, [key]: policyDrafts[key] },
+                })
+              }
+            >
+              {s.policies[key].trim()
+                ? "Replace this field with draft"
+                : "Use this draft"}
+            </button>
+          </details>
+        </div>
       ))}
       {health && (
         <div className="shop-health">

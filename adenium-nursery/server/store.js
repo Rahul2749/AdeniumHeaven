@@ -25,6 +25,22 @@ export function validateProduct(input, extraPhotos = []) {
   const p = {
     ...input,
   };
+  if (p.reference !== undefined) {
+    if (typeof p.reference !== "string")
+      throw new StoreError("Enter a valid plant reference.");
+    p.reference = p.reference.trim().toUpperCase();
+    if (p.reference && !/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(p.reference))
+      throw new StoreError(
+        "Plant reference can contain up to 40 letters, numbers, hyphens or underscores.",
+      );
+  }
+  if (
+    p.deliveryCharge != null &&
+    (!Number.isSafeInteger(p.deliveryCharge) ||
+      p.deliveryCharge < 0 ||
+      p.deliveryCharge > 1000000)
+  )
+    throw new StoreError("Delivery charge must be between ₹0 and ₹10,000.");
   for (const key of ["name", "description", "size", "shipsAs"]) {
     if (
       typeof p[key] !== "string" ||
@@ -127,12 +143,10 @@ export function validateSettings(s) {
   }
   if (
     s.checkoutEnabled &&
-    (!zones.length ||
-      !s.dispatch.trim() ||
-      Object.values(policies).some((p) => !p))
+    (!s.dispatch.trim() || Object.values(policies).some((p) => !p))
   )
     throw new StoreError(
-      "Set delivery coverage, dispatch estimate and all policies before opening checkout.",
+      "Set a dispatch estimate and all policies before opening checkout.",
     );
   return {
     checkoutEnabled: s.checkoutEnabled,
@@ -299,7 +313,8 @@ export async function openStore(
     });
   }
   async function quote(items, pin) {
-    if (!(await settings()).checkoutEnabled)
+    const delivery = await settings();
+    if (!delivery.checkoutEnabled)
       throw new StoreError(
         "Online checkout is not open yet. Please enquire with the nursery.",
         503,
@@ -342,6 +357,7 @@ export async function openStore(
             quantity: item.quantity,
             unit: unitPrice(p),
             regular: p.price,
+            deliveryCharge: p.deliveryCharge ?? null,
           };
         }),
       )
@@ -349,7 +365,7 @@ export async function openStore(
     if (!/^[1-9]\d{5}$/.test(pin || ""))
       throw new StoreError("Enter a six-digit delivery PIN code.");
     // Longest matching prefix wins, making a specific PIN override a broader zone.
-    const candidates = (await settings()).zones
+    const candidates = delivery.zones
       .flatMap((z) =>
         z.prefixes
           .filter((p) => pin.startsWith(p))
@@ -359,18 +375,28 @@ export async function openStore(
           })),
       )
       .sort((a, b) => b.length - a.length);
-    if (!candidates.length)
+    if (delivery.zones.length && !candidates.length)
       throw new StoreError(
         "We do not currently ship to this PIN. Please contact the nursery.",
       );
     const subtotal = priced.reduce((sum, p) => sum + p.unit * p.quantity, 0),
-      shipping = candidates[0].zone.fee;
+      // Each listing contributes its charge once, regardless of quantity.
+      // Legacy/blank charges share one zone fee; without zones that fee is zero.
+      listingShipping = priced.reduce(
+        (sum, p) => sum + (p.deliveryCharge ?? 0),
+        0,
+      ),
+      shipping =
+        listingShipping +
+        (priced.some((p) => p.deliveryCharge == null)
+          ? (candidates[0]?.zone.fee ?? 0)
+          : 0);
     const result = {
       items: priced,
       subtotal,
       shipping,
       total: subtotal + shipping,
-      dispatch: (await settings()).dispatch,
+      dispatch: delivery.dispatch,
     };
     return {
       ...result,
@@ -611,9 +637,26 @@ export async function openStore(
           ...p,
           id,
           reference:
+            p.reference ||
             previous?.reference ||
             `AH-${randomBytes(3).toString("hex").toUpperCase()}`,
         };
+        if (
+          await db.one(
+            "SELECT id FROM products WHERE id<>$1 AND upper(data::jsonb->>'reference')=$2 LIMIT 1",
+            [id, next.reference.toUpperCase()],
+          )
+        )
+          throw new StoreError(
+            "This plant reference is already used by another listing.",
+            409,
+          );
+        // Older clients omit this new field; preserve the saved delivery charge.
+        if (
+          p.deliveryCharge === undefined &&
+          previous?.deliveryCharge !== undefined
+        )
+          next.deliveryCharge = previous.deliveryCharge;
         delete next.version;
         if (previous) await writeProduct(next);
         else
